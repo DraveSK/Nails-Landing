@@ -19,6 +19,9 @@ export interface Tenant {
   hero_title_en: string;
   hero_subtitle_vi: string;
   hero_subtitle_en: string;
+  eyebrow_text_de: string;
+  hero_title_de: string;
+  hero_subtitle_de: string;
   address: string;
   phone: string;
   whatsapp_number: string;
@@ -45,8 +48,10 @@ export interface Service {
   description: string;
   name_vi: string;
   name_en: string;
+  name_de: string;
   description_vi: string;
   description_en: string;
+  description_de: string;
   sort_order: number;
 }
 
@@ -57,6 +62,7 @@ export const TENANT_EDITABLE_FIELDS = [
   'brand_name', 'logo_data_url', 'color_primary', 'color_secondary',
   'eyebrow_text', 'hero_title', 'hero_subtitle',
   'eyebrow_text_vi', 'eyebrow_text_en', 'hero_title_vi', 'hero_title_en', 'hero_subtitle_vi', 'hero_subtitle_en',
+  'eyebrow_text_de', 'hero_title_de', 'hero_subtitle_de',
   'address', 'phone', 'whatsapp_number', 'email',
   'facebook_url', 'instagram_url', 'tiktok_url', 'youtube_url', 'maps_url', 'calendly_url',
   'hours_weekday', 'hours_saturday', 'hours_sunday',
@@ -91,8 +97,10 @@ export interface ServiceInput {
   description?: string;
   name_vi?: string;
   name_en?: string;
+  name_de?: string;
   description_vi?: string;
   description_en?: string;
+  description_de?: string;
 }
 
 export async function createService(env: Env, tenantId: string, s: ServiceInput): Promise<Service> {
@@ -104,12 +112,14 @@ export async function createService(env: Env, tenantId: string, s: ServiceInput)
   const name_en = s.name_en || '';
   const description_vi = s.description_vi || '';
   const description_en = s.description_en || '';
-  await env.DB.prepare('INSERT INTO services (id, tenant_id, name, price, icon, description, name_vi, name_en, description_vi, description_en, sort_order) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-    .bind(id, tenantId, s.name, s.price, s.icon, description, name_vi, name_en, description_vi, description_en, sortOrder).run();
-  return { id, tenant_id: tenantId, name: s.name, price: s.price, icon: s.icon, description, name_vi, name_en, description_vi, description_en, sort_order: sortOrder };
+  const name_de = s.name_de || '';
+  const description_de = s.description_de || '';
+  await env.DB.prepare('INSERT INTO services (id, tenant_id, name, price, icon, description, name_vi, name_en, description_vi, description_en, name_de, description_de, sort_order) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+    .bind(id, tenantId, s.name, s.price, s.icon, description, name_vi, name_en, description_vi, description_en, name_de, description_de, sortOrder).run();
+  return { id, tenant_id: tenantId, name: s.name, price: s.price, icon: s.icon, description, name_vi, name_en, description_vi, description_en, name_de, description_de, sort_order: sortOrder };
 }
 
-const SERVICE_UPDATABLE_FIELDS = ['name', 'price', 'icon', 'description', 'name_vi', 'name_en', 'description_vi', 'description_en'] as const;
+const SERVICE_UPDATABLE_FIELDS = ['name', 'price', 'icon', 'description', 'name_vi', 'name_en', 'description_vi', 'description_en', 'name_de', 'description_de'] as const;
 
 export async function updateService(env: Env, tenantId: string, serviceId: string, fields: Partial<ServiceInput>): Promise<void> {
   const keys = SERVICE_UPDATABLE_FIELDS.filter(k => (fields as Record<string, any>)[k] !== undefined);

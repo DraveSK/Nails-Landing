@@ -305,7 +305,7 @@ export function renderTenantSite(tenant: Tenant, services: Service[], gallery: G
 
   out = out.replace('© 2026', `© ${new Date().getFullYear()}`);
 
-  // ── Per-language content for the SK/VI/EN switcher. The literal-text
+  // ── Per-language content for the SK/VI/EN/DE switcher. The literal-text
   // substitutions above only cover the page's initial state (Slovak,
   // rendered from raw HTML before any script runs) — switching language
   // re-renders from this `translations` object, so without this override
@@ -320,6 +320,7 @@ export function renderTenantSite(tenant: Tenant, services: Service[], gallery: G
       Object.assign(translations.sk, o.sk);
       Object.assign(translations.vi, o.vi);
       Object.assign(translations.en, o.en);
+      Object.assign(translations.de, o.de);
     }
   })();
 </script>
@@ -350,6 +351,11 @@ function buildI18nOverrides(tenant: Tenant, services: Service[]) {
     hero_title: tenant.hero_title_en || tenant.hero_title,
     hero_lede: tenant.hero_subtitle_en || tenant.hero_subtitle,
   };
+  const de: Record<string, string> = {
+    eyebrow: tenant.eyebrow_text_de || tenant.eyebrow_text,
+    hero_title: tenant.hero_title_de || tenant.hero_title,
+    hero_lede: tenant.hero_subtitle_de || tenant.hero_subtitle,
+  };
   services.slice(0, 6).forEach((s, i) => {
     const n = i + 1;
     sk[`card${n}_title`] = s.name;
@@ -358,8 +364,10 @@ function buildI18nOverrides(tenant: Tenant, services: Service[]) {
     vi[`card${n}_desc`] = s.description_vi || s.description;
     en[`card${n}_title`] = s.name_en || s.name;
     en[`card${n}_desc`] = s.description_en || s.description;
+    de[`card${n}_title`] = s.name_de || s.name;
+    de[`card${n}_desc`] = s.description_de || s.description;
   });
-  return { sk, vi, en };
+  return { sk, vi, en, de };
 }
 
 function renderFlipbook(tenant: Tenant, services: Service[], brandJsSafe: string): { html: string; total: number } {

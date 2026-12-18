@@ -235,11 +235,12 @@ export default {
     }
     if (tenant && path === '/admin/api/services' && req.method === 'POST') {
       if (!(await requireTenantAuth(req, env, tenant.id))) return json({ success: false, message: 'Unauthorized' }, 401);
-      const body = await req.json<{ name: string; price: string; icon: string; description?: string; name_vi?: string; name_en?: string; description_vi?: string; description_en?: string }>().catch(() => null);
+      const body = await req.json<{ name: string; price: string; icon: string; description?: string; name_vi?: string; name_en?: string; description_vi?: string; description_en?: string; name_de?: string; description_de?: string }>().catch(() => null);
       if (!body?.name || !body?.price) return json({ success: false, message: 'Thiếu thông tin' }, 400);
       const service = await createService(env, tenant.id, {
         name: body.name, price: body.price, icon: body.icon || '💅', description: body.description,
         name_vi: body.name_vi, name_en: body.name_en, description_vi: body.description_vi, description_en: body.description_en,
+        name_de: body.name_de, description_de: body.description_de,
       });
       return json({ success: true, service });
     }

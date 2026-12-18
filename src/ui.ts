@@ -110,16 +110,19 @@ export function tenantAdminPage(brandName: string, faviconUrl?: string, themeCol
         <img id="logo_preview" style="width:64px;height:64px;border-radius:50%;object-fit:cover;border:1px solid #eee;background:#fafafa;display:none;flex-shrink:0;">
         <input id="logo_file" type="file" accept="image/*" style="flex:1;min-width:180px;">
       </div>
-      <p style="font-size:.8rem;color:#888;margin-top:16px;">Site có nút chuyển 🇸🇰 🇻🇳 🇬🇧 — nhập cả 3 để khách xem đúng ngôn ngữ khi họ đổi. Bỏ trống VI/EN thì sẽ tự dùng bản SK.</p>
+      <p style="font-size:.8rem;color:#888;margin-top:16px;">Site có nút chuyển 🇸🇰 🇻🇳 🇬🇧 🇩🇪 — nhập cả 4 để khách xem đúng ngôn ngữ khi họ đổi. Bỏ trống VI/EN/DE thì sẽ tự dùng bản SK.</p>
       <label>Dòng chữ nhỏ phía trên tiêu đề (eyebrow) 🇸🇰</label><input id="eyebrow_text">
       <label>Eyebrow 🇻🇳</label><input id="eyebrow_text_vi">
       <label>Eyebrow 🇬🇧</label><input id="eyebrow_text_en">
+      <label>Eyebrow 🇩🇪</label><input id="eyebrow_text_de">
       <label>Tiêu đề chính 🇸🇰</label><input id="hero_title">
       <label>Tiêu đề chính 🇻🇳</label><input id="hero_title_vi">
       <label>Tiêu đề chính 🇬🇧</label><input id="hero_title_en">
+      <label>Tiêu đề chính 🇩🇪</label><input id="hero_title_de">
       <label>Mô tả ngắn 🇸🇰</label><textarea id="hero_subtitle"></textarea>
       <label>Mô tả ngắn 🇻🇳</label><textarea id="hero_subtitle_vi"></textarea>
       <label>Mô tả ngắn 🇬🇧</label><textarea id="hero_subtitle_en"></textarea>
+      <label>Mô tả ngắn 🇩🇪</label><textarea id="hero_subtitle_de"></textarea>
       <button class="primary" onclick="saveTenant()">Lưu</button>
     </div>
 
@@ -178,6 +181,10 @@ export function tenantAdminPage(brandName: string, faviconUrl?: string, themeCol
         <div><label>Tên dịch vụ 🇬🇧</label><input id="new_name_en"></div>
         <div><label>Mô tả 🇬🇧</label><input id="new_desc_en"></div>
       </div>
+      <div class="row">
+        <div><label>Tên dịch vụ 🇩🇪</label><input id="new_name_de"></div>
+        <div><label>Mô tả 🇩🇪</label><input id="new_desc_de"></div>
+      </div>
       <button class="primary" onclick="addService()">Thêm dịch vụ</button>
     </div>
 
@@ -209,7 +216,7 @@ export function tenantAdminPage(brandName: string, faviconUrl?: string, themeCol
       if (res.status === 401) { logout(); return; }
       const data = await res.json();
       tenant = data.tenant; services = data.services;
-      for (const k of ['brand_name','color_primary','color_secondary','eyebrow_text','eyebrow_text_vi','eyebrow_text_en','hero_title','hero_title_vi','hero_title_en','hero_subtitle','hero_subtitle_vi','hero_subtitle_en','address','phone','maps_url','whatsapp_number','email','facebook_url','instagram_url','tiktok_url','youtube_url','calendly_url','hours_weekday','hours_saturday','hours_sunday']) {
+      for (const k of ['brand_name','color_primary','color_secondary','eyebrow_text','eyebrow_text_vi','eyebrow_text_en','hero_title','hero_title_vi','hero_title_en','hero_subtitle','hero_subtitle_vi','hero_subtitle_en','eyebrow_text_de','hero_title_de','hero_subtitle_de','address','phone','maps_url','whatsapp_number','email','facebook_url','instagram_url','tiktok_url','youtube_url','calendly_url','hours_weekday','hours_saturday','hours_sunday']) {
         const el = document.getElementById(k); if (el) el.value = tenant[k] || '';
       }
       // Always show the logo actually in use right now — even before the
@@ -250,6 +257,10 @@ export function tenantAdminPage(brandName: string, faviconUrl?: string, themeCol
               <div><label>Tên 🇬🇧</label><input id="edit_name_en" value="\${esc(s.name_en || '')}"></div>
               <div><label>Mô tả 🇬🇧</label><input id="edit_desc_en" value="\${esc(s.description_en || '')}"></div>
             </div>
+            <div class="row">
+              <div><label>Tên 🇩🇪</label><input id="edit_name_de" value="\${esc(s.name_de || '')}"></div>
+              <div><label>Mô tả 🇩🇪</label><input id="edit_desc_de" value="\${esc(s.description_de || '')}"></div>
+            </div>
             <button class="primary" style="padding:8px 16px;" onclick="saveService('\${s.id}')">Lưu</button>
             <button class="secondary" onclick="cancelEditService()">Hủy</button>
           </td></tr>\`;
@@ -276,8 +287,10 @@ export function tenantAdminPage(brandName: string, faviconUrl?: string, themeCol
       const name_en = document.getElementById('edit_name_en').value.trim();
       const description_vi = document.getElementById('edit_desc_vi').value.trim();
       const description_en = document.getElementById('edit_desc_en').value.trim();
+      const name_de = document.getElementById('edit_name_de').value.trim();
+      const description_de = document.getElementById('edit_desc_de').value.trim();
       if (!name || !price) { showMsg('Vui lòng điền tên và giá', false); return; }
-      const fields = { name, price, icon, description, name_vi, name_en, description_vi, description_en };
+      const fields = { name, price, icon, description, name_vi, name_en, description_vi, description_en, name_de, description_de };
       const res = await fetch('/admin/api/services/' + id, { method: 'PUT', headers: authHeaders(), body: JSON.stringify(fields) });
       const data = await res.json();
       if (data.success) {
@@ -291,7 +304,7 @@ export function tenantAdminPage(brandName: string, faviconUrl?: string, themeCol
 
     async function saveTenant() {
       const fields = {};
-      for (const k of ['brand_name','color_primary','color_secondary','eyebrow_text','eyebrow_text_vi','eyebrow_text_en','hero_title','hero_title_vi','hero_title_en','hero_subtitle','hero_subtitle_vi','hero_subtitle_en','address','phone','maps_url','whatsapp_number','email','facebook_url','instagram_url','tiktok_url','youtube_url','calendly_url','hours_weekday','hours_saturday','hours_sunday']) {
+      for (const k of ['brand_name','color_primary','color_secondary','eyebrow_text','eyebrow_text_vi','eyebrow_text_en','hero_title','hero_title_vi','hero_title_en','hero_subtitle','hero_subtitle_vi','hero_subtitle_en','eyebrow_text_de','hero_title_de','hero_subtitle_de','address','phone','maps_url','whatsapp_number','email','facebook_url','instagram_url','tiktok_url','youtube_url','calendly_url','hours_weekday','hours_saturday','hours_sunday']) {
         fields[k] = document.getElementById(k).value;
       }
       const res = await fetch('/admin/api/tenant', { method: 'PUT', headers: authHeaders(), body: JSON.stringify(fields) });
@@ -319,13 +332,15 @@ export function tenantAdminPage(brandName: string, faviconUrl?: string, themeCol
       const name_en = document.getElementById('new_name_en').value.trim();
       const description_vi = document.getElementById('new_desc_vi').value.trim();
       const description_en = document.getElementById('new_desc_en').value.trim();
+      const name_de = document.getElementById('new_name_de').value.trim();
+      const description_de = document.getElementById('new_desc_de').value.trim();
       if (!name || !price) { showMsg('Vui lòng điền tên và giá', false); return; }
-      const res = await fetch('/admin/api/services', { method: 'POST', headers: authHeaders(), body: JSON.stringify({ name, price, icon, description, name_vi, name_en, description_vi, description_en }) });
+      const res = await fetch('/admin/api/services', { method: 'POST', headers: authHeaders(), body: JSON.stringify({ name, price, icon, description, name_vi, name_en, description_vi, description_en, name_de, description_de }) });
       const data = await res.json();
       if (data.success) {
         services.push(data.service);
         renderServices();
-        ['new_name','new_price','new_desc','new_name_vi','new_name_en','new_desc_vi','new_desc_en'].forEach(id => document.getElementById(id).value = '');
+        ['new_name','new_price','new_desc','new_name_vi','new_name_en','new_desc_vi','new_desc_en','new_name_de','new_desc_de'].forEach(id => document.getElementById(id).value = '');
       } else showMsg(data.message || 'Có lỗi xảy ra', false);
     }
 
