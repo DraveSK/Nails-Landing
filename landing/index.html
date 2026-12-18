@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<!--
+  GHI CHÚ BÀN GIAO CHO ĐƠN VỊ DỰNG LẠI TRANG (đây là bản thiết kế mẫu, hãy code lại trên hệ thống của bạn)
+
+  1. Nội dung: toàn bộ chữ tiếng Việt trong file là bản chính thức, giữ nguyên hoặc chỉnh nhẹ câu chữ.
+  2. Font: Baloo 2 (tiêu đề) và Nunito (nội dung), lấy từ Google Fonts.
+  3. Màu: hồng #FF3D8A, tím #8B2FF0, vàng #FFD400, xanh ngọc #00D9C0, cam #FF7A3D,
+     nền #FFF9F4, chữ #2A1240. Phong cách viền đậm 3px và đổ bóng cứng, giữ nguyên.
+  4. SEO cần giữ: <title>, meta description, Open Graph, Twitter Card và 2 khối JSON-LD
+     (Product, FAQPage). Câu hỏi trong FAQ trên trang phải khớp với FAQPage trong JSON-LD.
+  5. BẮT BUỘC đổi theo URL thật của bạn: <link rel="canonical"> và og:url.
+  6. Ảnh chia sẻ og:image / twitter:image: hiện là ảnh demo, thay bằng ảnh 1200x630 của chiến dịch nếu có.
+  7. Link: nút "Xem tiệm demo" trỏ https://nails.drave.sk/ ; các nút liên hệ trỏ https://drave.sk
+  8. Mockup điện thoại và dải ảnh chạy trong phần đầu trang vẽ bằng CSS. Có thể thay bằng ảnh chụp
+     màn hình thật của https://nails.drave.sk/ nếu hệ thống không hỗ trợ hiệu ứng.
+  9. Trang đã responsive (điện thoại / máy tính bảng / máy tính) và tôn trọng prefers-reduced-motion.
+-->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Drave Nails — Website cho tiệm nail: menu giá, thư viện ảnh, đặt lịch, 3 ngôn ngữ</title>
+<meta name="description" content="Mỗi tiệm nail một website riêng: bảng giá dạng menu lật, thư viện ảnh, đặt lịch Calendly, WhatsApp, 3 ngôn ngữ SK/VI/EN, cài như app. Tự sửa nội dung ngay trên điện thoại.">
+<link rel="canonical" href="https://nails.drave.sk/landing/">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#FF3D8A">
+
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://nails.drave.sk/landing/">
+<meta property="og:site_name" content="Drave Nails">
+<meta property="og:title" content="Drave Nails — Website cho tiệm nail, đẹp như app, 3 ngôn ngữ">
+<meta property="og:description" content="Bảng giá, thư viện ảnh, đặt lịch, WhatsApp, 3 ngôn ngữ, cài như app. Tự sửa trên điện thoại.">
+<meta property="og:image" content="https://nails.drave.sk/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Website mẫu cho tiệm nail do Drave Nails tạo">
+<meta property="og:locale" content="vi_VN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Drave Nails — Website cho tiệm nail, đẹp như app, 3 ngôn ngữ">
+<meta name="twitter:description" content="Bảng giá, thư viện ảnh, đặt lịch, WhatsApp, 3 ngôn ngữ, cài như app.">
+<meta name="twitter:image" content="https://nails.drave.sk/og-image.jpg">
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%23FF3D8A'/%3E%3Ctext x='50' y='68' font-size='54' text-anchor='middle'%3E💅%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@graph":[
+    {
+      "@type":"Product",
+      "name":"Drave Nails – Website cho tiệm nail",
+      "description":"Website trọn bộ cho tiệm nail: bảng giá, thư viện ảnh, đặt lịch qua Calendly, 3 ngôn ngữ SK/VI/EN, cài đặt như ứng dụng (PWA), trang quản trị dễ dùng.",
+      "image":"https://nails.drave.sk/og-image.jpg",
+      "brand":{"@type":"Brand","name":"Drave"}
+    },
+    {
+      "@type":"FAQPage",
+      "mainEntity":[
+        {"@type":"Question","name":"Drave Nails dùng cho loại hình nào?","acceptedAnswer":{"@type":"Answer","text":"Dành cho tiệm nail, spa và salon làm đẹp muốn có website riêng, bảng giá, thư viện ảnh và đặt lịch trực tuyến."}},
+        {"@type":"Question","name":"Bao lâu thì website của tôi online?","acceptedAnswer":{"@type":"Answer","text":"Ngay khi tài khoản tiệm được tạo, địa chỉ tên-tiệm.nails.drave.sk hoạt động ngay, không cần chờ cài đặt."}},
+        {"@type":"Question","name":"Khách đặt lịch bằng cách nào?","acceptedAnswer":{"@type":"Answer","text":"Qua Calendly của chính tiệm bạn, đồng bộ thẳng vào Google Calendar, kèm nút WhatsApp để nhắn nhanh."}},
+        {"@type":"Question","name":"Tôi có tự sửa nội dung được không?","acceptedAnswer":{"@type":"Answer","text":"Được. Trang quản trị riêng cho phép đổi logo, màu sắc, bảng giá, ảnh, giờ mở cửa và mạng xã hội, không cần biết lập trình."}},
+        {"@type":"Question","name":"Website có hiển thị nhiều ngôn ngữ không?","acceptedAnswer":{"@type":"Answer","text":"Có. Khách chuyển qua lại giữa tiếng Slovak, tiếng Việt và tiếng Anh ngay trên trang."}}
+      ]
+    }
+  ]
+}
+</script>
+
+<style>
+  :root{
+    --pink:#FF3D8A; --purple:#8B2FF0; --yellow:#FFD400; --teal:#00D9C0; --orange:#FF7A3D;
+    --ink:#2A1240; --paper:#FFF9F4; --soft:#FFEFF6;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{background:var(--paper);color:var(--ink);font-family:'Nunito',sans-serif;line-height:1.65;overflow-x:hidden}
+  h1,h2,h3{font-family:'Baloo 2',sans-serif;line-height:1.15}
+  a{color:inherit}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+  section{padding:84px 0}
+  .eyebrow{display:inline-block;background:var(--ink);color:var(--yellow);font-weight:800;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;padding:6px 14px;border-radius:99px;margin-bottom:16px}
+  h2{font-size:clamp(1.9rem,4.4vw,2.9rem);font-weight:800;margin-bottom:14px}
+  .lead{font-size:1.1rem;max-width:640px;opacity:.85}
+  .center{text-align:center}.center .lead{margin:0 auto}
+  .btn{display:inline-flex;align-items:center;gap:8px;font-family:'Baloo 2',sans-serif;font-weight:700;font-size:1.1rem;padding:14px 28px;border-radius:99px;text-decoration:none;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);transition:transform .15s,box-shadow .15s;cursor:pointer}
+  .btn:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
+  .btn-main{background:var(--pink);color:#fff}
+  .btn-alt{background:#fff;color:var(--ink)}
+
+  /* NAV */
+  nav{position:sticky;top:0;z-index:50;background:rgba(255,249,244,.92);backdrop-filter:blur(8px);border-bottom:2px solid rgba(42,18,64,.08)}
+  nav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .logo{font-family:'Baloo 2',sans-serif;font-weight:800;font-size:1.35rem;text-decoration:none}
+  .logo span{color:var(--pink)}
+  nav ul{display:flex;gap:26px;list-style:none;font-weight:700}
+  nav ul a{text-decoration:none;font-size:.95rem}
+  nav ul a:hover{color:var(--pink)}
+  nav .btn{padding:8px 18px;font-size:.95rem;box-shadow:3px 3px 0 var(--ink)}
+  @media(max-width:760px){nav ul{display:none}}
+
+  /* HERO */
+  .hero{position:relative;padding:70px 0 90px;background:
+    radial-gradient(circle at 85% 10%,rgba(139,47,240,.18),transparent 45%),
+    radial-gradient(circle at 5% 90%,rgba(255,61,138,.18),transparent 45%),var(--paper)}
+  .hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
+  .hero h1{font-size:clamp(2.4rem,6vw,4.1rem);font-weight:800;margin-bottom:18px}
+  .hero h1 em{font-style:normal;background:linear-gradient(120deg,var(--pink),var(--purple));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p.lead{margin-bottom:28px}
+  .cta-row{display:flex;gap:14px;flex-wrap:wrap}
+  .proof{display:flex;gap:22px;flex-wrap:wrap;margin-top:26px;font-weight:700;font-size:.95rem}
+  .proof span::before{content:"✓ ";color:var(--teal);font-weight:800}
+  @media(max-width:860px){.hero .wrap{grid-template-columns:1fr}}
+
+  /* PHONE MOCKUP */
+  .phone-stage{position:relative;display:flex;justify-content:center}
+  .phone{width:270px;height:540px;background:var(--ink);border-radius:38px;padding:12px;box-shadow:12px 14px 0 var(--pink);animation:float 5s ease-in-out infinite}
+  .screen{width:100%;height:100%;background:#fff;border-radius:28px;overflow:hidden;position:relative}
+  .s-head{background:linear-gradient(135deg,var(--pink),var(--purple));color:#fff;padding:26px 16px 22px;text-align:center}
+  .s-head b{font-family:'Baloo 2',sans-serif;font-size:1.25rem;display:block}
+  .s-head small{opacity:.9}
+  .s-btn{margin:12px auto 0;width:max-content;background:var(--yellow);color:var(--ink);font-weight:800;font-size:.75rem;padding:6px 16px;border-radius:99px}
+  .s-list{padding:12px 14px}
+  .s-row{display:flex;justify-content:space-between;font-size:.8rem;font-weight:700;padding:8px 0;border-bottom:1px dashed #e7d8e0}
+  .s-row i{font-style:normal;color:var(--pink)}
+  .s-gal{display:flex;gap:6px;padding:4px 14px;animation:slide 9s linear infinite;width:max-content}
+  .s-gal div{width:64px;height:64px;border-radius:12px}
+  @keyframes slide{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+  @keyframes float{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-14px) rotate(1deg)}}
+  .chip{position:absolute;background:#fff;border:3px solid var(--ink);border-radius:16px;padding:8px 14px;font-weight:800;font-size:.85rem;box-shadow:4px 4px 0 var(--ink);animation:float 6s ease-in-out infinite}
+  .chip.a{top:40px;left:-6px;animation-delay:-1s}.chip.b{bottom:90px;right:-10px;animation-delay:-3s}.chip.c{bottom:20px;left:10px;animation-delay:-2s}
+  @media(max-width:520px){.chip.a{left:-14px}.chip.b{right:-14px}}
+
+  /* PRICE */
+
+  /* FEATURES */
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:44px}
+  @media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:600px){.grid{grid-template-columns:1fr}}
+  .card{background:#fff;border:3px solid var(--ink);border-radius:22px;padding:26px;box-shadow:6px 6px 0 var(--c,var(--pink));transition:transform .2s}
+  .card:hover{transform:translateY(-6px) rotate(-.6deg)}
+  .card .ic{font-size:2.2rem;margin-bottom:8px}
+  .card h3{font-size:1.3rem;margin-bottom:6px}
+  .card p{font-size:.97rem;opacity:.85}
+
+  /* STEPS */
+  .steps-bg{background:var(--soft)}
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-top:44px;counter-reset:s}
+  @media(max-width:900px){.steps{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:520px){.steps{grid-template-columns:1fr}}
+  .step{position:relative;padding-top:54px}
+  .step::before{counter-increment:s;content:counter(s);position:absolute;top:0;left:0;width:44px;height:44px;border-radius:50%;background:var(--pink);color:#fff;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:1.3rem;display:grid;place-items:center;border:3px solid var(--ink)}
+  .step h3{font-size:1.15rem;margin-bottom:4px}
+  .step p{font-size:.95rem;opacity:.85}
+
+  /* ADMIN SPLIT */
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:center}
+  @media(max-width:860px){.split{grid-template-columns:1fr}}
+  .ticks{list-style:none;margin-top:20px}
+  .ticks li{padding:8px 0 8px 34px;position:relative;font-weight:700}
+  .ticks li::before{content:"✔";position:absolute;left:0;top:8px;width:24px;height:24px;border-radius:50%;background:var(--teal);color:var(--ink);display:grid;place-items:center;font-size:.8rem}
+  .panel{background:#fff;border:3px solid var(--ink);border-radius:22px;box-shadow:8px 8px 0 var(--purple);overflow:hidden}
+  .tabs{display:flex;background:var(--ink)}
+  .tabs span{flex:1;text-align:center;padding:12px 4px;color:#fff;font-weight:800;font-size:.82rem;opacity:.6}
+  .tabs span.on{background:var(--pink);opacity:1}
+  .fields{padding:22px;display:grid;gap:12px}
+  .f{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:.9rem;padding:10px 14px;border:2px solid #eadbe4;border-radius:12px}
+  .sw{display:flex;gap:6px}.sw i{width:22px;height:22px;border-radius:50%;border:2px solid var(--ink)}
+
+  /* LANG */
+  .langs{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:30px}
+  .lang{background:#fff;border:3px solid var(--ink);border-radius:18px;padding:16px 26px;font-weight:800;box-shadow:4px 4px 0 var(--ink);text-align:center}
+  .lang b{display:block;font-size:1.6rem}
+
+  /* FAQ */
+  details{background:#fff;border:3px solid var(--ink);border-radius:16px;margin-bottom:14px;padding:16px 22px}
+  details summary{font-family:'Baloo 2',sans-serif;font-weight:700;font-size:1.15rem;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:12px}
+  details summary::after{content:"+";color:var(--pink);font-size:1.5rem;line-height:1}
+  details[open] summary::after{content:"–"}
+  details p{margin-top:10px;opacity:.88}
+
+  /* FINAL CTA */
+  .final{background:linear-gradient(135deg,var(--pink),var(--purple));color:#fff;text-align:center;border-radius:36px;padding:64px 24px;margin:0 22px}
+  .final h2{color:#fff}.final .lead{margin:0 auto 28px;color:#fff;opacity:.95}
+  .final .btn-main{background:var(--yellow);color:var(--ink)}
+  footer{text-align:center;padding:40px 22px;font-size:.9rem;opacity:.75}
+  footer a{margin:0 8px}
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="logo" href="#top">💅 Drave <span>Nails</span></a>
+    <ul>
+      <li><a href="#tinh-nang">Tính năng</a></li>
+      <li><a href="#cach-hoat-dong">Cách hoạt động</a></li>
+      <li><a href="#quan-tri">Quản trị</a></li>
+      <li><a href="#faq">Hỏi đáp</a></li>
+    </ul>
+    <a class="btn btn-main" href="https://drave.sk" target="_blank" rel="noopener">Nhận tư vấn</a>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <div>
+      <span class="eyebrow">Dành cho tiệm nail &amp; salon làm đẹp</span>
+      <h1>Website tiệm nail <em>đẹp như app</em>, 3 ngôn ngữ</h1>
+      <p class="lead">Mỗi tiệm một website riêng với thương hiệu riêng: bảng giá dạng menu lật, thư viện ảnh, đặt lịch qua Calendly, WhatsApp và chỉ đường một chạm. Tự sửa giá và ảnh ngay trên điện thoại.</p>
+      <div class="cta-row">
+        <a class="btn btn-main" href="https://nails.drave.sk/" target="_blank" rel="noopener">Xem tiệm demo →</a>
+        <a class="btn btn-alt" href="#tinh-nang">Khám phá tính năng</a>
+      </div>
+      <div class="proof"><span>3 ngôn ngữ SK · VI · EN</span><span>Cài như ứng dụng</span><span>Tự sửa nội dung</span></div>
+    </div>
+    <div class="phone-stage" aria-hidden="true">
+      <div class="phone">
+        <div class="screen">
+          <div class="s-head"><b>Nails by Linh</b><small>Gel · Akryl · Nail art</small><div class="s-btn">Đặt lịch ngay</div></div>
+          <div class="s-list">
+            <div class="s-row">Gel manikúra <i>€30</i></div>
+            <div class="s-row">Akrylové nechty <i>€45</i></div>
+            <div class="s-row">Pedikúra <i>€28</i></div>
+            <div class="s-row">Nail art <i>€5+</i></div>
+          </div>
+          <div style="overflow:hidden;margin-top:6px"><div class="s-gal">
+            <div style="background:linear-gradient(135deg,#FF3D8A,#FFD400)"></div><div style="background:linear-gradient(135deg,#8B2FF0,#00D9C0)"></div><div style="background:linear-gradient(135deg,#FF7A3D,#FF3D8A)"></div><div style="background:linear-gradient(135deg,#00D9C0,#FFD400)"></div><div style="background:linear-gradient(135deg,#FF3D8A,#8B2FF0)"></div>
+            <div style="background:linear-gradient(135deg,#FF3D8A,#FFD400)"></div><div style="background:linear-gradient(135deg,#8B2FF0,#00D9C0)"></div><div style="background:linear-gradient(135deg,#FF7A3D,#FF3D8A)"></div><div style="background:linear-gradient(135deg,#00D9C0,#FFD400)"></div><div style="background:linear-gradient(135deg,#FF3D8A,#8B2FF0)"></div>
+          </div></div>
+        </div>
+      </div>
+      <div class="chip a">📅 Đặt lịch tự động</div>
+      <div class="chip b">🌍 SK · VI · EN</div>
+      <div class="chip c">📲 Cài như app</div>
+    </div>
+  </div>
+</header>
+
+
+<section id="tinh-nang">
+  <div class="wrap">
+    <div class="center">
+      <span class="eyebrow">Tính năng</span>
+      <h2>Mọi thứ một tiệm nail cần để có khách</h2>
+      <p class="lead">Không phải ghép nhiều công cụ. Một website, đủ những gì khách hàng tìm kiếm.</p>
+    </div>
+    <div class="grid">
+      <article class="card" style="--c:var(--pink)"><div class="ic">📖</div><h3>Bảng giá dạng menu lật</h3><p>Danh sách dịch vụ, giá và mô tả hiển thị như một cuốn menu sống động, mỗi dịch vụ có biểu tượng riêng.</p></article>
+      <article class="card" style="--c:var(--purple)"><div class="ic">🖼️</div><h3>Thư viện ảnh chạy mượt</h3><p>Ảnh mẫu nail cuộn tự động, chạm vào để phóng to toàn màn hình và lướt xem từng ảnh.</p></article>
+      <article class="card" style="--c:var(--teal)"><div class="ic">📅</div><h3>Đặt lịch qua Calendly</h3><p>Khách chọn giờ ngay trên trang, lịch đồng bộ vào Google Calendar của chính bạn. Không lưu trữ hay thu phí đặt chỗ.</p></article>
+      <article class="card" style="--c:var(--yellow)"><div class="ic">💬</div><h3>WhatsApp &amp; Google Maps</h3><p>Nút nhắn WhatsApp và chỉ đường một chạm. Khách liên hệ và tìm đến tiệm dễ dàng.</p></article>
+      <article class="card" style="--c:var(--orange)"><div class="ic">🌍</div><h3>3 ngôn ngữ trên một trang</h3><p>Khách chuyển giữa tiếng Slovak, Việt và Anh bằng một nút. Bạn tự nhập nội dung cho từng ngôn ngữ.</p></article>
+      <article class="card" style="--c:var(--pink)"><div class="ic">📲</div><h3>Cài như ứng dụng</h3><p>Khách thêm website ra màn hình chính điện thoại với đúng logo tiệm bạn, mở như một app.</p></article>
+      <article class="card" style="--c:var(--purple)"><div class="ic">🔍</div><h3>Chuẩn SEO ngay từ đầu</h3><p>Tiêu đề, mô tả, thẻ chia sẻ Facebook/Zalo và favicon riêng cho từng tiệm, giúp dễ được tìm thấy trên Google.</p></article>
+      <article class="card" style="--c:var(--teal)"><div class="ic">📱</div><h3>Mạng xã hội đầy đủ</h3><p>Facebook, Instagram, TikTok, YouTube gắn sẵn. Giờ mở cửa, địa chỉ, điện thoại, email rõ ràng.</p></article>
+      <article class="card" style="--c:var(--yellow)"><div class="ic">🔒</div><h3>An toàn &amp; đúng luật EU</h3><p>Có banner cookie theo GDPR và trang pháp lý. Trang quản trị có mật khẩu riêng, chống dò mật khẩu.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="steps-bg" id="cach-hoat-dong">
+  <div class="wrap">
+    <div class="center">
+      <span class="eyebrow">Cách hoạt động</span>
+      <h2>Từ ý tưởng đến website chỉ trong vài bước</h2>
+    </div>
+    <div class="steps">
+      <div class="step"><h3>Gửi thông tin</h3><p>Tên tiệm, logo, ảnh, bảng giá và liên hệ. Địa chỉ riêng dạng <b>tên-tiệm.nails.drave.sk</b>.</p></div>
+      <div class="step"><h3>Website lên ngay</h3><p>Tài khoản vừa tạo là website đã hoạt động, không cần chờ triển khai.</p></div>
+      <div class="step"><h3>Tự cá nhân hóa</h3><p>Đăng nhập trang quản trị, đổi màu, giá, ảnh và nội dung từng ngôn ngữ.</p></div>
+      <div class="step"><h3>Nhận khách</h3><p>Đăng link lên Facebook, Google Maps, danh thiếp. Khách đặt lịch tự động.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="quan-tri">
+  <div class="wrap split">
+    <div>
+      <span class="eyebrow">Trang quản trị</span>
+      <h2>Tự sửa mọi thứ, không cần thợ web</h2>
+      <p class="lead">Đổi giá, thêm ảnh mới, cập nhật giờ mở cửa lúc nào cũng được, ngay trên điện thoại hay máy tính.</p>
+      <ul class="ticks">
+        <li>Đổi logo, màu thương hiệu, tiêu đề và giới thiệu</li>
+        <li>Thêm, sửa, xóa dịch vụ và giá</li>
+        <li>Tải ảnh vào thư viện</li>
+        <li>Nhập nội dung riêng cho tiếng Slovak, Việt, Anh</li>
+        <li>Cập nhật liên hệ, mạng xã hội, link Calendly</li>
+      </ul>
+    </div>
+    <div class="panel" aria-hidden="true">
+      <div class="tabs"><span class="on">Thương hiệu</span><span>Dịch vụ</span><span>Ảnh</span><span>Liên hệ</span></div>
+      <div class="fields">
+        <div class="f">Tên tiệm <span>Nails by Linh</span></div>
+        <div class="f">Màu chủ đạo <span class="sw"><i style="background:#FF3D8A"></i><i style="background:#8B2FF0"></i><i style="background:#FFD400"></i></span></div>
+        <div class="f">Logo <span>✔ Đã tải lên</span></div>
+        <div class="f">Calendly <span>calendly.com/…</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="steps-bg">
+  <div class="wrap center">
+    <span class="eyebrow">Đa ngôn ngữ</span>
+    <h2>Phục vụ khách ở bất cứ đâu</h2>
+    <p class="lead">Khách người Slovak, người Việt hay khách du lịch đều đọc được website của bạn bằng ngôn ngữ của họ.</p>
+    <div class="langs">
+      <div class="lang"><b>🇸🇰</b>Slovenčina</div>
+      <div class="lang"><b>🇻🇳</b>Tiếng Việt</div>
+      <div class="lang"><b>🇬🇧</b>English</div>
+    </div>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap" style="max-width:780px">
+    <div class="center" style="margin-bottom:34px">
+      <span class="eyebrow">Hỏi đáp</span>
+      <h2>Câu hỏi thường gặp</h2>
+    </div>
+    <details open><summary>Drave Nails dùng cho loại hình nào?</summary><p>Dành cho tiệm nail, spa và salon làm đẹp muốn có website riêng, bảng giá, thư viện ảnh và đặt lịch trực tuyến.</p></details>
+    <details><summary>Bao lâu thì website của tôi online?</summary><p>Ngay khi tài khoản tiệm được tạo, địa chỉ tên-tiệm.nails.drave.sk hoạt động ngay, không cần chờ cài đặt.</p></details>
+    <details><summary>Khách đặt lịch bằng cách nào?</summary><p>Qua Calendly của chính tiệm bạn, đồng bộ thẳng vào Google Calendar, kèm nút WhatsApp để nhắn nhanh.</p></details>
+    <details><summary>Tôi có tự sửa nội dung được không?</summary><p>Được. Trang quản trị riêng cho phép đổi logo, màu sắc, bảng giá, ảnh, giờ mở cửa và mạng xã hội, không cần biết lập trình.</p></details>
+    <details><summary>Website có hiển thị nhiều ngôn ngữ không?</summary><p>Có. Khách chuyển qua lại giữa tiếng Slovak, tiếng Việt và tiếng Anh ngay trên trang.</p></details>
+  </div>
+</section>
+
+<section style="padding-top:0" id="lien-he">
+  <div class="final">
+    <h2>Sẵn sàng đưa tiệm nail của bạn lên mạng?</h2>
+    <p class="lead">Xem tiệm demo đang chạy thật, hoặc liên hệ để được dựng website riêng cho thương hiệu của bạn.</p>
+    <a class="btn btn-main" href="https://drave.sk" target="_blank" rel="noopener">Liên hệ Drave.SK →</a>
+  </div>
+</section>
+
+<footer>
+  © <span id="y">2026</span> Drave Nails · <a href="https://drave.sk" rel="noopener">drave.sk</a> · <a href="https://nails.drave.sk/" rel="noopener">Xem demo</a>
+</footer>
+<script>document.getElementById('y').textContent=new Date().getFullYear()</script>
+</body>
+</html>
