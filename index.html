@@ -189,6 +189,7 @@
   .wheel-orbit{
     position:absolute;inset:0;
     animation:orbit-spin 26s linear infinite;
+    z-index:4; /* above .wheel-center so tooltips are never hidden under the logo */
   }
   @keyframes orbit-spin{from{transform:rotate(0deg);}to{transform:rotate(360deg);}}
   @keyframes orbit-counter{from{transform:rotate(0deg);}to{transform:rotate(-360deg);}}
@@ -222,6 +223,7 @@
     position:relative;
   }
   .wheel-face:hover{transform:scale(1.15);}
+  .wheel-item:hover{z-index:5;}
   .wheel-item:nth-child(1) .wheel-face{background:linear-gradient(150deg,var(--hotpink),#FF6FA8);}
   .wheel-item:nth-child(2) .wheel-face{background:linear-gradient(150deg,var(--purple),#B26BFF);}
   .wheel-item:nth-child(3) .wheel-face{background:linear-gradient(150deg,var(--teal),#3DEBD1);}

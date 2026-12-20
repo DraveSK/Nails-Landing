@@ -426,18 +426,37 @@ export function tenantAdminPage(brandName: string, faviconUrl?: string, themeCol
       translateGroups(btn, ['name','desc'].map(k => ({ vi: p + '_' + k + '_vi', sk: p + '_' + k, en: p + '_' + k + '_en', de: p + '_' + k + '_de' })));
     }
 
+    // Chỉ nhập tiếng Việt vẫn lưu được: ô SK / EN / DE còn trống thì tự dịch;
+    // nếu dịch lỗi thì vẫn lưu (tên SK tạm dùng tiếng Việt), không chặn người dùng.
+    async function autoFillService(p) {
+      const el = id => document.getElementById(id);
+      const groups = ['name','desc'].map(k => ({ vi: p + '_' + k + '_vi', sk: p + '_' + k, en: p + '_' + k + '_en', de: p + '_' + k + '_de' }));
+      const todo = groups.filter(g => el(g.vi).value.trim() && ['sk','en','de'].some(l => !el(g[l]).value.trim()));
+      if (!todo.length) return;
+      try {
+        const res = await fetch('/admin/api/translate', { method: 'POST', headers: authHeaders(), body: JSON.stringify({ texts: todo.map(g => el(g.vi).value.trim()) }) });
+        const data = await res.json();
+        if (!data.success) return;
+        todo.forEach((g, i) => ['sk','en','de'].forEach(l => {
+          const input = el(g[l]);
+          if (!input.value.trim()) input.value = (data.translations[l] && data.translations[l][i]) || '';
+        }));
+      } catch (e) { /* dịch lỗi: bỏ qua, vẫn lưu */ }
+    }
+
     async function saveService(id) {
-      const name = document.getElementById('edit_name').value.trim();
+      await autoFillService('edit');
+      const name_vi = document.getElementById('edit_name_vi').value.trim();
+      const name = document.getElementById('edit_name').value.trim() || name_vi;
       const price = document.getElementById('edit_price').value.trim();
       const icon = document.getElementById('edit_icon').value.trim() || '💅';
       const description = document.getElementById('edit_desc').value.trim();
-      const name_vi = document.getElementById('edit_name_vi').value.trim();
       const name_en = document.getElementById('edit_name_en').value.trim();
       const description_vi = document.getElementById('edit_desc_vi').value.trim();
       const description_en = document.getElementById('edit_desc_en').value.trim();
       const name_de = document.getElementById('edit_name_de').value.trim();
       const description_de = document.getElementById('edit_desc_de').value.trim();
-      if (!name || !price) { showMsg('Vui lòng điền tên và giá', false); return; }
+      if (!name || !price) { showMsg('Vui lòng điền tên dịch vụ (tiếng Việt) và giá', false); return; }
       const fields = { name, price, icon, description, name_vi, name_en, description_vi, description_en, name_de, description_de };
       const res = await fetch('/admin/api/services/' + id, { method: 'PUT', headers: authHeaders(), body: JSON.stringify(fields) });
       const data = await res.json();
@@ -473,17 +492,18 @@ export function tenantAdminPage(brandName: string, faviconUrl?: string, themeCol
     });
 
     async function addService() {
-      const name = document.getElementById('new_name').value.trim();
+      await autoFillService('new');
+      const name_vi = document.getElementById('new_name_vi').value.trim();
+      const name = document.getElementById('new_name').value.trim() || name_vi;
       const price = document.getElementById('new_price').value.trim();
       const icon = document.getElementById('new_icon').value.trim() || '💅';
       const description = document.getElementById('new_desc').value.trim();
-      const name_vi = document.getElementById('new_name_vi').value.trim();
       const name_en = document.getElementById('new_name_en').value.trim();
       const description_vi = document.getElementById('new_desc_vi').value.trim();
       const description_en = document.getElementById('new_desc_en').value.trim();
       const name_de = document.getElementById('new_name_de').value.trim();
       const description_de = document.getElementById('new_desc_de').value.trim();
-      if (!name || !price) { showMsg('Vui lòng điền tên và giá', false); return; }
+      if (!name || !price) { showMsg('Vui lòng điền tên dịch vụ (tiếng Việt) và giá', false); return; }
       const res = await fetch('/admin/api/services', { method: 'POST', headers: authHeaders(), body: JSON.stringify({ name, price, icon, description, name_vi, name_en, description_vi, description_en, name_de, description_de }) });
       const data = await res.json();
       if (data.success) {
