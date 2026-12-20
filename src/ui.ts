@@ -302,17 +302,28 @@ export function tenantAdminPage(brandName: string, faviconUrl?: string, themeCol
       const el = id => document.getElementById(id);
       const todo = groups.filter(g => el(g.vi).value.trim());
       if (!todo.length) { showMsg('Hãy nhập tiếng Việt 🇻🇳 trước', false); return; }
-      const overwrite = todo.some(g => ['sk','en','de'].some(l => el(g[l]).value.trim()));
-      if (overwrite && !confirm('Các ô SK / EN / DE đang có nội dung. Thay bằng bản dịch mới?')) return;
+      // Ô trống luôn được điền; chỉ hỏi trước khi đè lên ô đã có nội dung.
+      const filled = todo.some(g => ['sk','en','de'].some(l => el(g[l]).value.trim()));
+      const overwrite = filled && confirm('Một số ô SK / EN / DE đã có nội dung.\\nOK: dịch lại tất cả.\\nHủy: giữ nguyên, chỉ điền ô còn trống.');
+      let note = btn.nextElementSibling;
+      if (!note || !note.classList.contains('translate-note')) {
+        note = document.createElement('p'); note.className = 'hint translate-note';
+        btn.insertAdjacentElement('afterend', note);
+      }
+      note.textContent = '';
       const label = btn.textContent;
       btn.disabled = true; btn.textContent = 'Đang dịch…';
       try {
         const res = await fetch('/admin/api/translate', { method: 'POST', headers: authHeaders(), body: JSON.stringify({ texts: todo.map(g => el(g.vi).value.trim()) }) });
         const data = await res.json();
-        if (!data.success) { showMsg(data.message || 'Không dịch được', false); return; }
-        todo.forEach((g, i) => ['sk','en','de'].forEach(l => { el(g[l]).value = data.translations[l][i]; }));
-        alert('Đã dịch xong. Kiểm tra lại rồi bấm Lưu / Thêm nhé.');
-      } catch (e) { showMsg('Không dịch được, kiểm tra mạng rồi thử lại', false); }
+        if (!data.success) { note.textContent = '⚠️ ' + (data.message || 'Không dịch được'); return; }
+        let count = 0;
+        todo.forEach((g, i) => ['sk','en','de'].forEach(l => {
+          const input = el(g[l]);
+          if (overwrite || !input.value.trim()) { input.value = data.translations[l][i]; count++; }
+        }));
+        note.textContent = count ? '✅ Đã điền ' + count + ' ô. Kiểm tra lại rồi bấm Lưu / Thêm.' : 'Không có ô trống nào, giữ nguyên nội dung cũ.';
+      } catch (e) { note.textContent = '⚠️ Không dịch được, kiểm tra mạng rồi thử lại'; }
       finally { btn.disabled = false; btn.textContent = label; }
     }
     function translateBrand(btn) {
