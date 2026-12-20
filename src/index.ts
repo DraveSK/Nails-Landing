@@ -9,7 +9,7 @@ import { signToken, verifyToken, hashPassword, verifyPassword, getBearerToken } 
 import {
   getTenantBySlug, getTenantByCustomDomain, getTenantById, listTenants, listServices,
   updateTenantFields, updateTenantAdminFields, createTenant, createService, updateService, deleteService,
-  getSuperAdminPasswordHash, updateSuperAdminPasswordHash, updateTenantPasswordHash,
+  getSuperAdminPasswordHash, updateSuperAdminPasswordHash, updateTenantPasswordHash, clearTenantLoginAttempts,
   isLoginLocked, recordFailedLogin, clearLoginAttempts,
   listGalleryImages, addGalleryImage, getGalleryImage, deleteGalleryImage,
   countGalleryImages, MAX_GALLERY_IMAGES_PER_TENANT,
@@ -147,6 +147,15 @@ export default {
         return json({ success: false, message: 'Mật khẩu hiện tại không đúng' }, 401);
       }
       await updateSuperAdminPasswordHash(env, await hashPassword(body.newPassword));
+      return json({ success: true });
+    }
+    const resetMatch = path.match(/^\/super-admin\/api\/tenants\/([^/]+)\/reset-password$/);
+    if (resetMatch && req.method === 'POST') {
+      if (!(await requireSuperAuth(req, env))) return json({ success: false, message: 'Unauthorized' }, 401);
+      const body = await req.json<{ password: string }>().catch(() => null);
+      if (!body?.password || body.password.length < 6) return json({ success: false, message: 'Mật khẩu quá ngắn (tối thiểu 6 ký tự)' }, 400);
+      await updateTenantPasswordHash(env, resetMatch[1], await hashPassword(body.password));
+      await clearTenantLoginAttempts(env, resetMatch[1]);
       return json({ success: true });
     }
     const superTenantMatch = path.match(/^\/super-admin\/api\/tenants\/([^/]+)$/);

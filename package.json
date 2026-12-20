@@ -2,6 +2,7 @@
   "name": "nails-landing",
   "private": true,
   "scripts": {
+    "reset-super-admin": "node scripts/reset-super-admin.mjs",
     "dev": "wrangler dev",
     "deploy": "wrangler deploy"
   },

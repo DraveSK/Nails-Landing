@@ -241,3 +241,9 @@ export async function recordFailedLogin(env: Env, key: string): Promise<void> {
 export async function clearLoginAttempts(env: Env, key: string): Promise<void> {
   await env.DB.prepare(`DELETE FROM login_attempts WHERE key = ?`).bind(key).run();
 }
+
+// Lifts the failed-login lockout for one tenant (all IPs), so a freshly
+// reset password works right away.
+export async function clearTenantLoginAttempts(env: Env, tenantId: string): Promise<void> {
+  await env.DB.prepare('DELETE FROM login_attempts WHERE key LIKE ?').bind(`tenant:${tenantId}:%`).run();
+}

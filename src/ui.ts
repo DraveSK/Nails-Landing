@@ -15,6 +15,19 @@ function adminPwaHead(manifestPath: string, themeColor: string): string {
 function adminPwaFooter(brand: string): string {
   return `${renderInstallPromptScript(escapeHtml(brand))}
   <script>
+    // Nút 👁 để xem lại mật khẩu đang gõ.
+    document.querySelectorAll('input[type="password"]').forEach(function(input) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'pw-toggle';
+      btn.textContent = '👁 Hiện mật khẩu';
+      btn.onclick = function() {
+        var hidden = input.type === 'password';
+        input.type = hidden ? 'text' : 'password';
+        btn.textContent = hidden ? '🙈 Ẩn mật khẩu' : '👁 Hiện mật khẩu';
+      };
+      input.insertAdjacentElement('afterend', btn);
+    });
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function() { navigator.serviceWorker.register('/sw.js').catch(function() {}); });
     }
@@ -45,6 +58,8 @@ const SHARED_STYLE = `
   .msg.ok { background: #e3f7e9; color: #1a7a3a; }
   .msg.err { background: #fde4e4; color: #a30000; }
   .login-box { max-width: 360px; margin: 90px auto; }
+  .pw-toggle { display: block; background: none; border: none; padding: 6px 0 0; color: #666; font-size: .8rem; cursor: pointer; }
+  .hint { font-size: .8rem; color: #777; margin: 14px 0 0; line-height: 1.5; }
   .tab-nav { display: flex; gap: 6px; overflow-x: auto; -webkit-overflow-scrolling: touch; padding: 10px 20px; background: #fff; border-bottom: 1px solid #eee; position: sticky; top: 0; z-index: 40; }
   .tab-btn { flex: 0 0 auto; background: #f6f5fa; border: none; padding: 8px 14px; border-radius: 999px; font-size: .85rem; font-weight: 600; color: #555; cursor: pointer; white-space: nowrap; }
   .tab-btn.active { background: #FF3D8A; color: #fff; }
@@ -69,6 +84,7 @@ export function loginPage(title: string, loginEndpoint: string, afterLoginKey: s
     <label>Mật khẩu</label>
     <input type="password" id="pw" placeholder="Mật khẩu">
     <button class="primary" onclick="login()" style="width:100%">Đăng nhập</button>
+    <p class="hint"><b>Quên mật khẩu?</b> Liên hệ <a href="https://drave.sk" target="_blank" rel="noopener">Drave.SK</a> để được cấp mật khẩu mới.</p>
   </div>
   <script>
     if (localStorage.getItem('${afterLoginKey}')) location.href = '${appPath}';
@@ -468,6 +484,7 @@ export function superAdminLoginPage(): string {
     <label>Mật khẩu</label>
     <input type="password" id="pw" placeholder="Mật khẩu">
     <button class="primary" onclick="login()" style="width:100%">Đăng nhập</button>
+    <p class="hint"><b>Quên mật khẩu?</b> Trên máy có mã nguồn dự án, chạy <code>npm run reset-super-admin</code> để tạo mật khẩu mới.</p>
   </div>
   <script>
     if (localStorage.getItem('super_token')) location.href = '/super-admin/app';
@@ -497,6 +514,12 @@ export function superAdminPage(): string {
       </div>
       <label>Mật khẩu cho /admin của họ</label><input id="new_password" type="text">
       <button class="primary" onclick="createTenant()">Tạo (chạy ngay lập tức)</button>
+    </div>
+    <div class="card" id="reset_box" style="display:none;border:2px solid #FF3D8A;">
+      <h2>Mật khẩu mới — chỉ hiện lần này</h2>
+      <p id="reset_info" style="white-space:pre-line;word-break:break-all;"></p>
+      <button class="primary" onclick="copyReset()">Sao chép</button>
+      <button class="secondary" onclick="document.getElementById('reset_box').style.display='none'">Đóng</button>
     </div>
     <div class="card">
       <h2>Danh sách đại lý</h2>
@@ -544,7 +567,9 @@ export function superAdminPage(): string {
           <button class="secondary" style="padding:4px 10px;margin-left:4px;" onclick="saveDomain('\${t.id}')">Lưu</button>
         </td>
         <td>\${t.active ? '✅ Hoạt động' : '⏸️ Tạm dừng'}</td>
-        <td><button class="secondary" onclick="toggleActive('\${t.id}', \${t.active ? 0 : 1})">\${t.active ? 'Tạm dừng' : 'Kích hoạt'}</button></td>
+        <td><button class="secondary" onclick="toggleActive('\${t.id}', \${t.active ? 0 : 1})">\${t.active ? 'Tạm dừng' : 'Kích hoạt'}</button>
+          <button class="secondary" onclick="resetPassword('\${t.id}', '\${esc(t.slug)}')">🔑 Đặt lại mật khẩu</button>
+          <a href="https://\${esc(t.slug)}.nails.drave.sk/admin" target="_blank" rel="noopener" style="margin-left:8px;">Mở /admin</a></td>
       </tr>\`).join('');
     }
 
@@ -576,6 +601,22 @@ export function superAdminPage(): string {
       const data = await res.json();
       if (data.success) { showMsg('Đổi mật khẩu thành công ✅', true); document.getElementById('cur_pw').value = ''; document.getElementById('new_pw').value = ''; }
       else showMsg(data.message || 'Có lỗi xảy ra', false);
+    }
+
+    async function resetPassword(id, slug) {
+      if (!confirm('Đặt lại mật khẩu cho "' + slug + '"? Mật khẩu cũ sẽ không dùng được nữa.')) return;
+      const password = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(9)))).replace(/\\+/g, 'x').replace(/\\//g, 'y');
+      const res = await fetch('/super-admin/api/tenants/' + id + '/reset-password', { method: 'POST', headers: authHeaders(), body: JSON.stringify({ password }) });
+      const data = await res.json();
+      if (!data.success) { showMsg(data.message || 'Có lỗi xảy ra', false); return; }
+      document.getElementById('reset_info').textContent = 'Đăng nhập: https://' + slug + '.nails.drave.sk/admin\\nMật khẩu: ' + password;
+      const box = document.getElementById('reset_box');
+      box.style.display = 'block';
+      box.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function copyReset() {
+      navigator.clipboard.writeText(document.getElementById('reset_info').textContent).then(() => showMsg('Đã sao chép ✅', true));
     }
 
     async function toggleActive(id, active) {
