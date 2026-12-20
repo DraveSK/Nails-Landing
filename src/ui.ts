@@ -128,16 +128,16 @@ export function tenantAdminPage(brandName: string, faviconUrl?: string, themeCol
       </div>
       <p style="font-size:.8rem;color:#888;margin-top:16px;">Site có nút chuyển 🇸🇰 🇻🇳 🇬🇧 🇩🇪 — nhập tiếng Việt 🇻🇳 rồi bấm nút dịch, kiểm tra lại và bấm Lưu. Bỏ trống VI/EN/DE thì sẽ tự dùng bản SK.</p>
       <button type="button" class="secondary translate-btn" onclick="translateBrand(this)">🌐 Dịch từ tiếng Việt sang SK · EN · DE</button>
-      <label>Dòng chữ nhỏ phía trên tiêu đề (eyebrow) 🇸🇰</label><input id="eyebrow_text">
       <label>Eyebrow 🇻🇳</label><input id="eyebrow_text_vi">
+      <label>Dòng chữ nhỏ phía trên tiêu đề (eyebrow) 🇸🇰</label><input id="eyebrow_text">
       <label>Eyebrow 🇬🇧</label><input id="eyebrow_text_en">
       <label>Eyebrow 🇩🇪</label><input id="eyebrow_text_de">
-      <label>Tiêu đề chính 🇸🇰</label><input id="hero_title">
       <label>Tiêu đề chính 🇻🇳</label><input id="hero_title_vi">
+      <label>Tiêu đề chính 🇸🇰</label><input id="hero_title">
       <label>Tiêu đề chính 🇬🇧</label><input id="hero_title_en">
       <label>Tiêu đề chính 🇩🇪</label><input id="hero_title_de">
-      <label>Mô tả ngắn 🇸🇰</label><textarea id="hero_subtitle"></textarea>
       <label>Mô tả ngắn 🇻🇳</label><textarea id="hero_subtitle_vi"></textarea>
+      <label>Mô tả ngắn 🇸🇰</label><textarea id="hero_subtitle"></textarea>
       <label>Mô tả ngắn 🇬🇧</label><textarea id="hero_subtitle_en"></textarea>
       <label>Mô tả ngắn 🇩🇪</label><textarea id="hero_subtitle_de"></textarea>
       <button class="primary" onclick="saveTenant()">Lưu</button>
@@ -187,12 +187,12 @@ export function tenantAdminPage(brandName: string, faviconUrl?: string, themeCol
         <div><label>Giá</label><input id="new_price" placeholder="vd: từ 25€"></div>
       </div>
       <div class="row">
-        <div><label>Tên dịch vụ 🇸🇰</label><input id="new_name"></div>
-        <div><label>Mô tả 🇸🇰</label><input id="new_desc"></div>
-      </div>
-      <div class="row">
         <div><label>Tên dịch vụ 🇻🇳</label><input id="new_name_vi"></div>
         <div><label>Mô tả 🇻🇳</label><input id="new_desc_vi"></div>
+      </div>
+      <div class="row">
+        <div><label>Tên dịch vụ 🇸🇰</label><input id="new_name"></div>
+        <div><label>Mô tả 🇸🇰</label><input id="new_desc"></div>
       </div>
       <div class="row">
         <div><label>Tên dịch vụ 🇬🇧</label><input id="new_name_en"></div>
@@ -264,12 +264,12 @@ export function tenantAdminPage(brandName: string, faviconUrl?: string, themeCol
               <div><label>Giá</label><input id="edit_price" value="\${esc(s.price)}"></div>
             </div>
             <div class="row">
-              <div><label>Tên 🇸🇰</label><input id="edit_name" value="\${esc(s.name)}"></div>
-              <div><label>Mô tả 🇸🇰</label><input id="edit_desc" value="\${esc(s.description || '')}"></div>
-            </div>
-            <div class="row">
               <div><label>Tên 🇻🇳</label><input id="edit_name_vi" value="\${esc(s.name_vi || '')}"></div>
               <div><label>Mô tả 🇻🇳</label><input id="edit_desc_vi" value="\${esc(s.description_vi || '')}"></div>
+            </div>
+            <div class="row">
+              <div><label>Tên 🇸🇰</label><input id="edit_name" value="\${esc(s.name)}"></div>
+              <div><label>Mô tả 🇸🇰</label><input id="edit_desc" value="\${esc(s.description || '')}"></div>
             </div>
             <div class="row">
               <div><label>Tên 🇬🇧</label><input id="edit_name_en" value="\${esc(s.name_en || '')}"></div>

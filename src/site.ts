@@ -367,6 +367,14 @@ function buildI18nOverrides(tenant: Tenant, services: Service[]) {
     de[`card${n}_title`] = s.name_de || s.name;
     de[`card${n}_desc`] = s.description_de || s.description;
   });
+  // Bảng giá dạng sách liệt kê mọi dịch vụ, không chỉ 6 thẻ ở trên.
+  services.forEach((s, i) => {
+    const icon = s.icon || '💅';
+    sk[`svc${i}`] = `${icon} ${s.name}`;
+    vi[`svc${i}`] = `${icon} ${s.name_vi || s.name}`;
+    en[`svc${i}`] = `${icon} ${s.name_en || s.name}`;
+    de[`svc${i}`] = `${icon} ${s.name_de || s.name}`;
+  });
   return { sk, vi, en, de };
 }
 
@@ -383,7 +391,7 @@ function renderFlipbook(tenant: Tenant, services: Service[], brandJsSafe: string
   const pages: string[] = [];
   for (let i = 0; i < services.length; i += PER_PAGE) {
     const chunk = services.slice(i, i + PER_PAGE);
-    const items = chunk.map(s => `<li><span>${escapeHtml(s.icon || '💅')} ${escapeHtml(s.name)}</span><span>${escapeHtml(s.price)}</span></li>`).join('');
+    const items = chunk.map((s, j) => `<li><span data-i18n="svc${i + j}">${escapeHtml(s.icon || '💅')} ${escapeHtml(s.name)}</span><span>${escapeHtml(s.price)}</span></li>`).join('');
     pages.push(`<ul class="menu-list">${items}</ul>`);
   }
   if (pages.length === 0) {
@@ -404,11 +412,11 @@ function renderFlipbook(tenant: Tenant, services: Service[], brandJsSafe: string
   const backCta = tenant.calendly_url
     ? `<a class="btn btn-primary" href="${escapeHtml(tenant.calendly_url)}" target="_blank"
          onclick="if(typeof Calendly !== 'undefined'){Calendly.initPopupWidget({url: '${jsSafe(tenant.calendly_url)}'}); return false;}" style="margin-top:20px;">
-        <span>💬 Rezervovať termín</span>
+        <span data-i18n="final_whatsapp">💬 Rezervovať termín</span>
       </a>`
     : tenant.whatsapp_number
       ? `<a class="btn btn-primary" href="https://wa.me/${tenant.whatsapp_number.replace(/[^0-9]/g, '')}" target="_blank" style="margin-top:20px;">
-          <span>💬 Rezervovať termín</span>
+          <span data-i18n="final_whatsapp">💬 Rezervovať termín</span>
         </a>`
       : '';
 
@@ -417,14 +425,14 @@ function renderFlipbook(tenant: Tenant, services: Service[], brandJsSafe: string
           <div class="page-content page-cover">
             <div class="page-cover-logo">${logoHtml}</div>
             <h3>${brand}</h3>
-            <p>Kompletný cenník služieb</p>
-            <span class="flip-hint">👉 Kliknite alebo použite šípky</span>
+            <p data-i18n="menu_cover_sub">Kompletný cenník služieb</p>
+            <span class="flip-hint" data-i18n="menu_flip_hint">👉 Kliknite alebo použite šípky</span>
           </div>
         </div>
         ${contentPages}
         <div class="flip-page" style="z-index:1;background:linear-gradient(160deg,var(--ink),#4A2065);">
           <div class="page-content page-cover">
-            <h3>Tešíme sa na vás! 💅</h3>
+            <h3 data-i18n="menu_back_title">Tešíme sa na vás! 💅</h3>
             ${backCta}
           </div>
         </div>
