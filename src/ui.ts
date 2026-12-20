@@ -126,10 +126,10 @@ export function tenantAdminPage(brandName: string, faviconUrl?: string, themeCol
         <img id="logo_preview" style="width:64px;height:64px;border-radius:50%;object-fit:cover;border:1px solid #eee;background:#fafafa;display:none;flex-shrink:0;">
         <input id="logo_file" type="file" accept="image/*" style="flex:1;min-width:180px;">
       </div>
-      <p style="font-size:.8rem;color:#888;margin-top:16px;">Site có nút chuyển 🇸🇰 🇻🇳 🇬🇧 🇩🇪 — nhập tiếng Việt 🇻🇳 rồi bấm nút dịch, kiểm tra lại và bấm Lưu. Bỏ trống VI/EN/DE thì sẽ tự dùng bản SK.</p>
+      <p style="font-size:.8rem;color:#888;margin-top:16px;">Site có nút chuyển 🇻🇳 🇸🇰 🇬🇧 🇩🇪 — nhập tiếng Việt 🇻🇳 rồi bấm nút dịch, kiểm tra lại và bấm Lưu. Bỏ trống VI/EN/DE thì sẽ tự dùng bản SK.</p>
       <button type="button" class="secondary translate-btn" onclick="translateBrand(this)">🌐 Dịch từ tiếng Việt sang SK · EN · DE</button>
-      <label>Eyebrow 🇻🇳</label><input id="eyebrow_text_vi">
-      <label>Dòng chữ nhỏ phía trên tiêu đề (eyebrow) 🇸🇰</label><input id="eyebrow_text">
+      <label>Dòng chữ nhỏ phía trên tiêu đề (eyebrow) 🇻🇳</label><input id="eyebrow_text_vi">
+      <label>Eyebrow 🇸🇰</label><input id="eyebrow_text">
       <label>Eyebrow 🇬🇧</label><input id="eyebrow_text_en">
       <label>Eyebrow 🇩🇪</label><input id="eyebrow_text_de">
       <label>Tiêu đề chính 🇻🇳</label><input id="hero_title_vi">
@@ -285,7 +285,7 @@ export function tenantAdminPage(brandName: string, faviconUrl?: string, themeCol
           </td></tr>\`;
         }
         return \`<tr>
-          <td>\${esc(s.icon)}</td><td>\${esc(s.name)}<br><span style="color:#888;font-size:.8rem;">\${esc(s.description || '')}</span></td><td>\${esc(s.price)}</td>
+          <td>\${esc(s.icon)}</td><td>\${esc(s.name_vi || s.name)}<br><span style="color:#888;font-size:.8rem;">\${esc(s.description_vi || s.description || '')}</span></td><td>\${esc(s.price)}</td>
           <td>
             <button class="secondary" onclick="editService('\${s.id}')">Sửa</button>
             <button class="danger" onclick="deleteService('\${s.id}')">Xóa</button>
