@@ -518,7 +518,8 @@ export function superAdminPage(): string {
     <div class="card" id="reset_box" style="display:none;border:2px solid #FF3D8A;">
       <h2>Mật khẩu mới — chỉ hiện lần này</h2>
       <p id="reset_info" style="white-space:pre-line;word-break:break-all;"></p>
-      <button class="primary" onclick="copyReset()">Sao chép</button>
+      <button class="primary" onclick="copyReset(false)">Sao chép mật khẩu</button>
+      <button class="secondary" onclick="copyReset(true)">Sao chép cả link + mật khẩu</button>
       <button class="secondary" onclick="document.getElementById('reset_box').style.display='none'">Đóng</button>
     </div>
     <div class="card">
@@ -609,14 +610,16 @@ export function superAdminPage(): string {
       const res = await fetch('/super-admin/api/tenants/' + id + '/reset-password', { method: 'POST', headers: authHeaders(), body: JSON.stringify({ password }) });
       const data = await res.json();
       if (!data.success) { showMsg(data.message || 'Có lỗi xảy ra', false); return; }
+      resetPw = password;
       document.getElementById('reset_info').textContent = 'Đăng nhập: https://' + slug + '.nails.drave.sk/admin\\nMật khẩu: ' + password;
       const box = document.getElementById('reset_box');
       box.style.display = 'block';
       box.scrollIntoView({ behavior: 'smooth' });
     }
 
-    function copyReset() {
-      navigator.clipboard.writeText(document.getElementById('reset_info').textContent).then(() => showMsg('Đã sao chép ✅', true));
+    let resetPw = '';
+    function copyReset(all) {
+      navigator.clipboard.writeText(all ? document.getElementById('reset_info').textContent : resetPw).then(() => showMsg('Đã sao chép ✅', true));
     }
 
     async function toggleActive(id, active) {
