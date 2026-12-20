@@ -23,6 +23,10 @@ export interface Tenant {
   hero_title_de: string;
   hero_subtitle_de: string;
   address: string;
+  company_name: string;
+  ico: string;
+  dic: string;
+  icdph: string;
   phone: string;
   whatsapp_number: string;
   email: string;
@@ -63,6 +67,7 @@ export const TENANT_EDITABLE_FIELDS = [
   'eyebrow_text', 'hero_title', 'hero_subtitle',
   'eyebrow_text_vi', 'eyebrow_text_en', 'hero_title_vi', 'hero_title_en', 'hero_subtitle_vi', 'hero_subtitle_en',
   'eyebrow_text_de', 'hero_title_de', 'hero_subtitle_de',
+  'company_name', 'ico', 'dic', 'icdph',
   'address', 'phone', 'whatsapp_number', 'email',
   'facebook_url', 'instagram_url', 'tiktok_url', 'youtube_url', 'maps_url', 'calendly_url',
   'hours_weekday', 'hours_saturday', 'hours_sunday',

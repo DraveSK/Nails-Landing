@@ -1,4 +1,5 @@
 import type { Tenant, Service, GalleryImage } from './db';
+import { applyLegalTexts, tokenizeLegal, fillLegalTokens, companyIds, type LegalText } from './legal';
 import template from '../index.html';
 import { renderInstallPromptScript, PWA_STYLE } from './pwa';
 
@@ -84,8 +85,8 @@ const DEFAULT_SERVICES: { icon: string; title: string; desc: string; price: stri
 // modal all included — with tenant data substituted at the exact spots
 // that were hardcoded demo content. Deliberately NOT a rebuild: the brief
 // is "swap values into the existing design, don't change the design."
-export function renderTenantSite(tenant: Tenant, services: Service[], gallery: GalleryImage[] = []): string {
-  let out = template;
+export function renderTenantSite(tenant: Tenant, services: Service[], gallery: GalleryImage[] = [], legal: LegalText[] = [], keepLegalTokens = false): string {
+  let out = tokenizeLegal(template);
   const brand = jsSafe(tenant.brand_name);
   const primary = tenant.color_primary || '#FF3D8A';
   const secondary = tenant.color_secondary || '#8B2FF0';
@@ -304,6 +305,12 @@ export function renderTenantSite(tenant: Tenant, services: Service[], gallery: G
 </head>`);
 
   out = out.replace('© 2026', `© ${new Date().getFullYear()}`);
+  const ids = companyIds(tenant);
+  if (ids) {
+    const owner = tenant.company_name ? `${tenant.company_name} · ` : '';
+    const line = `<span class="footer-line">${escapeHtml(owner + ids.split(', ').join(' · '))}</span>`;
+    out = out.replace('<span class="footer-line"><span data-i18n="footer_text">', () => `${line}\n  <span class="footer-line"><span data-i18n="footer_text">`);
+  }
 
   // ── Per-language content for the SK/VI/EN/DE switcher. The literal-text
   // substitutions above only cover the page's initial state (Slovak,
@@ -332,7 +339,10 @@ ${renderInstallPromptScript(escapeHtml(tenant.brand_name))}
 </script>
 </body>`);
 
-  return out;
+  // Sau mọi bước thay chữ ở trên, để bản tiệm tự viết được giữ nguyên văn.
+  out = applyLegalTexts(out, legal);
+  // Trang admin cần giữ nguyên {company}... khi lấy nội dung mặc định.
+  return keepLegalTokens ? out : fillLegalTokens(out, tenant);
 }
 
 function buildI18nOverrides(tenant: Tenant, services: Service[]) {

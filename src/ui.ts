@@ -112,6 +112,7 @@ export function tenantAdminPage(brandName: string, faviconUrl?: string, themeCol
     <button class="tab-btn" data-panel="contact" onclick="showPanel('contact')">📞 Liên hệ</button>
     <button class="tab-btn" data-panel="gallery" onclick="showPanel('gallery')">🖼️ Album ảnh</button>
     <button class="tab-btn" data-panel="services" onclick="showPanel('services')">💅 Dịch vụ</button>
+    <button class="tab-btn" data-panel="legal" onclick="showPanel('legal')">📄 Điều khoản</button>
     <button class="tab-btn" data-panel="security" onclick="showPanel('security')">🔒 Mật khẩu</button>
   </div>
   <div class="wrap">
@@ -146,8 +147,34 @@ export function tenantAdminPage(brandName: string, faviconUrl?: string, themeCol
       <button class="primary" onclick="saveTenant()">Lưu</button>
     </div>
 
+    <div class="card tab-panel" data-panel="legal" style="display:none;">
+      <h2>Điều khoản, quyền riêng tư, cookie</h2>
+      <label>Nội dung cần sửa</label>
+      <select id="legal_doc" onchange="showLegalDoc()" style="width:100%;padding:9px 12px;border:1px solid #ddd;border-radius:8px;">
+        <option value="terms">Điều khoản dịch vụ</option>
+        <option value="privacy">Chính sách quyền riêng tư</option>
+        <option value="cookies">Chính sách Cookie</option>
+        <option value="banner">Chữ trên banner cookie</option>
+      </select>
+      <p class="hint">Mỗi dòng là một đoạn. <b># </b>tiêu đề lớn, <b>## </b>tiêu đề mục, <b>- </b>gạch đầu dòng. Trong banner, <b>{cookie}</b> là link mở Chính sách Cookie. <b>{company} {address} {email} {phone} {ids}</b> tự lấy từ tab Liên hệ ({ids} = IČO, DIČ, IČ DPH), hãy giữ nguyên.</p>
+      <label>🇻🇳 Tiếng Việt</label><textarea id="legal_vi" style="min-height:220px;"></textarea>
+      <label>🇸🇰 Slovenčina</label><textarea id="legal_sk" style="min-height:220px;"></textarea>
+      <label>🇬🇧 English</label><textarea id="legal_en" style="min-height:220px;"></textarea>
+      <label>🇩🇪 Deutsch</label><textarea id="legal_de" style="min-height:220px;"></textarea>
+      <button type="button" class="secondary translate-btn" onclick="translateLegal(this)">🌐 Dịch từ tiếng Việt sang SK · EN · DE</button><br>
+      <button class="primary" onclick="saveLegal()">Lưu</button>
+      <button type="button" class="secondary" onclick="resetLegal()">Khôi phục mặc định</button>
+    </div>
+
     <div class="card tab-panel" data-panel="contact" style="display:none;">
       <h2>Liên hệ và chân trang</h2>
+      <label>Tên công ty (nếu khác tên tiệm)</label><input id="company_name" placeholder="vd: Nails Linh s.r.o.">
+      <div class="row">
+        <div><label>IČO</label><input id="ico"></div>
+        <div><label>DIČ</label><input id="dic"></div>
+      </div>
+      <label>IČ DPH (để trống nếu không đóng DPH)</label><input id="icdph" placeholder="SK…">
+      <p class="hint">Các số này hiện ở cuối trang và tự chèn vào mục Điều khoản, Quyền riêng tư.</p>
       <div class="row">
         <div><label>Địa chỉ</label><input id="address"></div>
         <div><label>Điện thoại</label><input id="phone"></div>
@@ -232,12 +259,75 @@ export function tenantAdminPage(brandName: string, faviconUrl?: string, themeCol
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
 
+    // ── Điều khoản & cookie ──────────────────────────────────────────────
+    const LEGAL_LANGS = ['vi', 'sk', 'en', 'de'];
+    let legal = { defaults: [], saved: [] };
+    const legalFind = (list, doc, lang) => (list.find(t => t.doc === doc && t.lang === lang) || {}).body;
+    const legalBox = lang => document.getElementById('legal_' + lang);
+    const currentDoc = () => document.getElementById('legal_doc').value;
+
+    async function loadLegal() {
+      const res = await fetch('/admin/api/legal', { headers: authHeaders() });
+      const data = await res.json();
+      if (!data.success) return;
+      legal = data;
+      showLegalDoc();
+    }
+    function showLegalDoc() {
+      const doc = currentDoc();
+      LEGAL_LANGS.forEach(l => { legalBox(l).value = legalFind(legal.saved, doc, l) || legalFind(legal.defaults, doc, l) || ''; });
+    }
+    function resetLegal() {
+      if (!confirm('Thay cả 4 ngôn ngữ của mục này bằng nội dung mặc định? (bấm Lưu để áp dụng)')) return;
+      LEGAL_LANGS.forEach(l => { legalBox(l).value = legalFind(legal.defaults, currentDoc(), l) || ''; });
+    }
+    async function saveLegal() {
+      const doc = currentDoc();
+      const texts = {};
+      // Giống mặc định thì không lưu, để tiệm vẫn nhận bản mặc định mới.
+      LEGAL_LANGS.forEach(l => { const v = legalBox(l).value.trim(); texts[l] = v === legalFind(legal.defaults, doc, l) ? '' : v; });
+      const res = await fetch('/admin/api/legal', { method: 'PUT', headers: authHeaders(), body: JSON.stringify({ doc, texts }) });
+      const data = await res.json();
+      if (!data.success) { showMsg(data.message || 'Không lưu được', false); return; }
+      legal.saved = legal.saved.filter(t => t.doc !== doc).concat(LEGAL_LANGS.filter(l => texts[l]).map(l => ({ doc, lang: l, body: texts[l] })));
+      showMsg('Đã lưu ✅', true);
+    }
+    // Dịch từng dòng (giữ ký hiệu đầu dòng), mỗi lượt tối đa 5 dòng.
+    async function translateLegal(btn) {
+      const doc = currentDoc();
+      const source = legalBox('vi').value.trim();
+      if (!source) { showMsg('Hãy nhập tiếng Việt 🇻🇳 trước', false); return; }
+      if (!confirm('Thay nội dung SK, EN, DE của mục này bằng bản dịch từ tiếng Việt?')) return;
+      const lines = source.split('\\n').map(line => {
+        const mark = (line.match(/^\\s*(##? |- )/) || [''])[0];
+        return { mark, text: line.slice(mark.length).trim() };
+      });
+      const todo = lines.filter(l => l.text);
+      if (todo.some(l => l.text.length > 1000)) { showMsg('Có dòng dài hơn 1000 ký tự, hãy tách thành nhiều dòng', false); return; }
+      const label = btn.textContent;
+      btn.disabled = true;
+      try {
+        for (let i = 0; i < todo.length; i += 5) {
+          btn.textContent = 'Đang dịch… ' + i + '/' + todo.length;
+          const batch = todo.slice(i, i + 5);
+          const res = await fetch('/admin/api/translate', { method: 'POST', headers: authHeaders(), body: JSON.stringify({ texts: batch.map(l => l.text) }) });
+          const data = await res.json();
+          if (!data.success) { showMsg(data.message || 'Không dịch được', false); return; }
+          batch.forEach((l, j) => { l.sk = data.translations.sk[j]; l.en = data.translations.en[j]; l.de = data.translations.de[j]; });
+        }
+        if (currentDoc() !== doc) return;
+        ['sk', 'en', 'de'].forEach(lang => { legalBox(lang).value = lines.map(l => l.text ? l.mark + l[lang] : '').join('\\n'); });
+        showMsg('Đã dịch xong, kiểm tra rồi bấm Lưu ✅', true);
+      } catch (e) { showMsg('Không dịch được, thử lại sau', false); }
+      finally { btn.disabled = false; btn.textContent = label; }
+    }
+
     async function load() {
       const res = await fetch('/admin/api/me', { headers: authHeaders() });
       if (res.status === 401) { logout(); return; }
       const data = await res.json();
       tenant = data.tenant; services = data.services;
-      for (const k of ['brand_name','color_primary','color_secondary','eyebrow_text','eyebrow_text_vi','eyebrow_text_en','hero_title','hero_title_vi','hero_title_en','hero_subtitle','hero_subtitle_vi','hero_subtitle_en','eyebrow_text_de','hero_title_de','hero_subtitle_de','address','phone','maps_url','whatsapp_number','email','facebook_url','instagram_url','tiktok_url','youtube_url','calendly_url','hours_weekday','hours_saturday','hours_sunday']) {
+      for (const k of ['brand_name','color_primary','color_secondary','eyebrow_text','eyebrow_text_vi','eyebrow_text_en','hero_title','hero_title_vi','hero_title_en','hero_subtitle','hero_subtitle_vi','hero_subtitle_en','eyebrow_text_de','hero_title_de','hero_subtitle_de','company_name','ico','dic','icdph','address','phone','maps_url','whatsapp_number','email','facebook_url','instagram_url','tiktok_url','youtube_url','calendly_url','hours_weekday','hours_saturday','hours_sunday']) {
         const el = document.getElementById(k); if (el) el.value = tenant[k] || '';
       }
       // Always show the logo actually in use right now — even before the
@@ -362,7 +452,7 @@ export function tenantAdminPage(brandName: string, faviconUrl?: string, themeCol
 
     async function saveTenant() {
       const fields = {};
-      for (const k of ['brand_name','color_primary','color_secondary','eyebrow_text','eyebrow_text_vi','eyebrow_text_en','hero_title','hero_title_vi','hero_title_en','hero_subtitle','hero_subtitle_vi','hero_subtitle_en','eyebrow_text_de','hero_title_de','hero_subtitle_de','address','phone','maps_url','whatsapp_number','email','facebook_url','instagram_url','tiktok_url','youtube_url','calendly_url','hours_weekday','hours_saturday','hours_sunday']) {
+      for (const k of ['brand_name','color_primary','color_secondary','eyebrow_text','eyebrow_text_vi','eyebrow_text_en','hero_title','hero_title_vi','hero_title_en','hero_subtitle','hero_subtitle_vi','hero_subtitle_en','eyebrow_text_de','hero_title_de','hero_subtitle_de','company_name','ico','dic','icdph','address','phone','maps_url','whatsapp_number','email','facebook_url','instagram_url','tiktok_url','youtube_url','calendly_url','hours_weekday','hours_saturday','hours_sunday']) {
         fields[k] = document.getElementById(k).value;
       }
       const res = await fetch('/admin/api/tenant', { method: 'PUT', headers: authHeaders(), body: JSON.stringify(fields) });
@@ -516,6 +606,7 @@ export function tenantAdminPage(brandName: string, faviconUrl?: string, themeCol
 
     load();
     loadGallery();
+    loadLegal();
   </script>
   ${adminPwaFooter(brandName)}
   </body></html>`;

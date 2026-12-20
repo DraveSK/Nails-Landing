@@ -15,6 +15,7 @@ import {
   listGalleryImages, addGalleryImage, getGalleryImage, deleteGalleryImage,
   countGalleryImages, MAX_GALLERY_IMAGES_PER_TENANT,
 } from './db';
+import { LEGAL_DOCS, LEGAL_LANGS, LEGAL_MAX_LENGTH, listLegalTexts, saveLegalText, defaultLegalTexts } from './legal';
 import { renderTenantSite, renderNotFound, safeLogoUrl } from './site';
 import { renderManifest, renderServiceWorker } from './pwa';
 import { loginPage, tenantAdminPage, superAdminPage, superAdminLoginPage } from './ui';
@@ -243,6 +244,20 @@ export default {
       await updateTenantFields(env, tenant.id, fields);
       return json({ success: true });
     }
+    if (tenant && path === '/admin/api/legal' && req.method === 'GET') {
+      if (!(await requireTenantAuth(req, env, tenant.id))) return json({ success: false, message: 'Unauthorized' }, 401);
+      const defaults = defaultLegalTexts(renderTenantSite(tenant, [], [], [], true));
+      return json({ success: true, defaults, saved: await listLegalTexts(env, tenant.id) });
+    }
+    if (tenant && path === '/admin/api/legal' && req.method === 'PUT') {
+      if (!(await requireTenantAuth(req, env, tenant.id))) return json({ success: false, message: 'Unauthorized' }, 401);
+      const body = await req.json<{ doc: string; texts: Record<string, string> }>().catch(() => null);
+      if (!body || !(LEGAL_DOCS as readonly string[]).includes(body.doc) || !body.texts) return json({ success: false, message: 'Thiếu thông tin' }, 400);
+      const entries = LEGAL_LANGS.map(lang => [lang, body.texts[lang]] as const);
+      if (entries.some(([, t]) => typeof t !== 'string' || t.length > LEGAL_MAX_LENGTH)) return json({ success: false, message: 'Nội dung quá dài' }, 400);
+      for (const [lang, text] of entries) await saveLegalText(env, tenant.id, body.doc, lang, text);
+      return json({ success: true });
+    }
     if (tenant && path === '/admin/api/translate' && req.method === 'POST') {
       if (!(await requireTenantAuth(req, env, tenant.id))) return json({ success: false, message: 'Unauthorized' }, 401);
       const body = await req.json<{ texts: string[] }>().catch(() => null);
@@ -326,7 +341,7 @@ export default {
       if (!tenant.active) return html(renderNotFound(), 404);
       const services = await listServices(env, tenant.id);
       const gallery = await listGalleryImages(env, tenant.id);
-      return html(renderTenantSite(tenant, services, gallery));
+      return html(renderTenantSite(tenant, services, gallery, await listLegalTexts(env, tenant.id)));
     }
 
     // A path meant for a tenant (/admin/*, /admin/api/*) that didn't match
