@@ -114,7 +114,7 @@ export function renderTenantSite(tenant: Tenant, services: Service[], gallery: G
   // was never tenant-specific to begin with, this is almost certainly why
   // search results showed generic "Nail Salón" copy instead of the
   // agency's own branding.
-  const publicUrl = `https://${tenant.custom_domain || `${tenant.slug}.nails.drave.sk`}/`;
+  const publicUrl = `https://${tenant.custom_domain || `${tenant.slug}.drave.sk`}/`;
   const metaDesc = escapeHtml(tenant.hero_subtitle || tenant.brand_name);
   out = out
     .replace('<link rel="canonical" href="https://nails.drave.sk/">', `<link rel="canonical" href="${publicUrl}">`)

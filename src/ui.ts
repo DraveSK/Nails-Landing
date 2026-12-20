@@ -699,7 +699,7 @@ export function superAdminPage(): string {
       const data = await res.json();
       const tbody = document.querySelector('#tenants_table tbody');
       tbody.innerHTML = data.tenants.map(t => \`<tr>
-        <td>\${esc(t.slug)}.nails.drave.sk</td><td>\${esc(t.brand_name)}</td>
+        <td>\${esc(t.slug)}.drave.sk</td><td>\${esc(t.brand_name)}</td>
         <td>
           <input id="domain_\${t.id}" value="\${esc(t.custom_domain || '')}" placeholder="vd: salonlinh.sk" style="width:150px;">
           <button class="secondary" style="padding:4px 10px;margin-left:4px;" onclick="saveDomain('\${t.id}')">Lưu</button>
@@ -707,7 +707,7 @@ export function superAdminPage(): string {
         <td>\${t.active ? '✅ Hoạt động' : '⏸️ Tạm dừng'}</td>
         <td><button class="secondary" onclick="toggleActive('\${t.id}', \${t.active ? 0 : 1})">\${t.active ? 'Tạm dừng' : 'Kích hoạt'}</button>
           <button class="secondary" onclick="resetPassword('\${t.id}', '\${esc(t.slug)}')">🔑 Đặt lại mật khẩu</button>
-          <a href="https://\${esc(t.slug)}.nails.drave.sk/admin" target="_blank" rel="noopener" style="margin-left:8px;">Mở /admin</a></td>
+          <a href="https://\${esc(t.slug)}.drave.sk/admin" target="_blank" rel="noopener" style="margin-left:8px;">Mở /admin</a></td>
       </tr>\`).join('');
     }
 
@@ -726,7 +726,7 @@ export function superAdminPage(): string {
       if (!slug || !brand_name || !password) { showMsg('Vui lòng điền đầy đủ thông tin', false); return; }
       const res = await fetch('/super-admin/api/tenants', { method: 'POST', headers: authHeaders(), body: JSON.stringify({ slug, brand_name, password }) });
       const data = await res.json();
-      if (data.success) { showMsg('Đã tạo — chạy tại ' + slug + '.nails.drave.sk ✅', true); load(); }
+      if (data.success) { showMsg('Đã tạo — chạy tại ' + slug + '.drave.sk ✅', true); load(); }
       else showMsg(data.message || 'Có lỗi xảy ra', false);
     }
 
@@ -748,7 +748,7 @@ export function superAdminPage(): string {
       const data = await res.json();
       if (!data.success) { showMsg(data.message || 'Có lỗi xảy ra', false); return; }
       resetPw = password;
-      document.getElementById('reset_info').textContent = 'Đăng nhập: https://' + slug + '.nails.drave.sk/admin\\nMật khẩu: ' + password;
+      document.getElementById('reset_info').textContent = 'Đăng nhập: https://' + slug + '.drave.sk/admin\\nMật khẩu: ' + password;
       const box = document.getElementById('reset_box');
       box.style.display = 'block';
       box.scrollIntoView({ behavior: 'smooth' });

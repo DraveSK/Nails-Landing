@@ -15,7 +15,13 @@ routes = [
   # agency is reachable the instant its row exists in D1, no new route or
   # deploy needed per agency. Requires a wildcard DNS record for
   # `*.nails.drave.sk` (proxied through Cloudflare) — see README.
-  { pattern = "*.nails.drave.sk/*", zone_name = "drave.sk" }
+  { pattern = "*.nails.drave.sk/*", zone_name = "drave.sk" },
+  # One-level agency hostnames: <slug>.drave.sk. Also a wildcard route, so a
+  # new agency works the moment its D1 row exists. Hostnames that are not an
+  # agency (other drave.sk services) are passed straight through to their own
+  # origin by the Worker (see PARENT_DOMAIN in src/index.ts). Needs a proxied
+  # wildcard DNS record `*` on the drave.sk zone.
+  { pattern = "*.drave.sk/*", zone_name = "drave.sk" }
 ]
 
 # og-image.jpg (referenced only by <meta property="og:image">, not visibly

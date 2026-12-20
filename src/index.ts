@@ -34,10 +34,24 @@ function html(body: string, status = 200): Response {
   return new Response(body, { status, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
 }
 
+// Parent zone: an agency now lives at <slug>.drave.sk (one level). The older
+// <slug>.nails.drave.sk form keeps working so existing links don't break.
+const PARENT_DOMAIN = 'drave.sk';
+// Names an agency must never take: they belong to other drave.sk services
+// or would collide with the product's own hostnames.
+const RESERVED_SLUGS = new Set([
+  'www', 'nails', 'menu', 'mail', 'api', 'admin', 'app', 'portal', 'landing',
+  'ftp', 'smtp', 'imap', 'pop', 'ns1', 'ns2', 'cdn', 'static', 'test', 'dev', 'staging',
+]);
+
 function slugFromHost(host: string): string | null {
   const bare = host.split(':')[0];
   if (bare === ROOT_DOMAIN || bare === `www.${ROOT_DOMAIN}`) return null;
   if (bare.endsWith(`.${ROOT_DOMAIN}`)) return bare.slice(0, -(`.${ROOT_DOMAIN}`.length));
+  if (bare.endsWith(`.${PARENT_DOMAIN}`)) {
+    const label = bare.slice(0, -(`.${PARENT_DOMAIN}`.length));
+    if (/^[a-z0-9-]+$/.test(label) && !RESERVED_SLUGS.has(label)) return label;
+  }
   return null; // resolved separately via custom_domain lookup below
 }
 
@@ -60,6 +74,22 @@ export default {
     const url = new URL(req.url);
     const host = req.headers.get('Host') || url.host;
     const path = url.pathname;
+
+    // ── Tenant resolution ───────────────────────────────────────────────────
+    const slug = slugFromHost(host);
+    let tenant = slug ? await getTenantBySlug(env, slug) : null;
+    // A custom domain such as fanny.drave.sk also looks like <slug>.drave.sk,
+    // so fall back to the custom-domain lookup whenever no slug matched.
+    if (!tenant) tenant = await getTenantByCustomDomain(env, host.split(':')[0]);
+
+    // The wildcard route `*.drave.sk/*` also catches hostnames that belong to
+    // other drave.sk services. When one of those is not an agency of ours,
+    // hand the request straight on to its real origin instead of answering
+    // with the demo page. Must run before any other handler (images, /sw.js…).
+    const bareHost = host.split(':')[0];
+    if (!tenant && bareHost.endsWith(`.${PARENT_DOMAIN}`) && !bareHost.endsWith(`.${ROOT_DOMAIN}`) && bareHost !== ROOT_DOMAIN) {
+      return fetch(req);
+    }
 
     // ── Gallery photo bytes (public, any host — served straight from R2) ───
     const imgMatch = path.match(/^\/img\/([a-f0-9-]+\/[a-zA-Z0-9_.-]+)$/);
@@ -133,6 +163,7 @@ export default {
       if (body.password.length < 6) return json({ success: false, message: 'Mật khẩu quá ngắn (tối thiểu 6 ký tự)' }, 400);
       const slug = body.slug.toLowerCase().replace(/[^a-z0-9-]/g, '');
       if (!slug) return json({ success: false, message: 'Invalid slug' }, 400);
+      if (RESERVED_SLUGS.has(slug)) return json({ success: false, message: 'Tên này được hệ thống giữ riêng, hãy chọn tên khác' }, 400);
       const existing = await getTenantBySlug(env, slug);
       if (existing) return json({ success: false, message: 'Slug đã tồn tại' }, 409);
       const admin_password_hash = await hashPassword(body.password);
@@ -173,10 +204,6 @@ export default {
       }
       return json({ success: true });
     }
-
-    // ── Tenant resolution ───────────────────────────────────────────────────
-    const slug = slugFromHost(host);
-    let tenant = slug ? await getTenantBySlug(env, slug) : await getTenantByCustomDomain(env, host.split(':')[0]);
 
     // ── Per-tenant admin (only reachable on a resolved tenant host) ────────
     // Validated here once — logo_data_url is stored exactly as submitted
