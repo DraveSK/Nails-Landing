@@ -457,6 +457,10 @@
   }
   .footer-line{display:inline-flex;align-items:center;gap:10px;white-space:nowrap;}
   .footer-line:first-child::after{content:"·";margin-left:2px;color:rgba(42,18,64,.35);}
+  /* Thông tin công ty: mỗi nhóm một dòng riêng. */
+  .footer-line.footer-company{display:flex;justify-content:center;width:100%;white-space:normal;text-align:center;}
+  footer:has(.footer-company) .footer-line{display:flex;justify-content:center;width:100%;}
+  footer:has(.footer-company) .footer-line::after{content:none;}
   @media(max-width:480px){
     .footer-line:first-child::after{content:none;}
   }

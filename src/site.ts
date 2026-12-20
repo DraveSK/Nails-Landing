@@ -1,5 +1,5 @@
 import type { Tenant, Service, GalleryImage } from './db';
-import { applyLegalTexts, tokenizeLegal, fillLegalTokens, companyIds, type LegalText } from './legal';
+import { applyLegalTexts, tokenizeLegal, fillLegalTokens, type LegalText } from './legal';
 import template from '../index.html';
 import { renderInstallPromptScript, PWA_STYLE } from './pwa';
 
@@ -305,11 +305,15 @@ export function renderTenantSite(tenant: Tenant, services: Service[], gallery: G
 </head>`);
 
   out = out.replace('© 2026', `© ${new Date().getFullYear()}`);
-  const ids = companyIds(tenant);
-  if (ids) {
-    const owner = tenant.company_name ? `${tenant.company_name} · ` : '';
-    const line = `<span class="footer-line">${escapeHtml(owner + ids.split(', ').join(' · '))}</span>`;
-    out = out.replace('<span class="footer-line"><span data-i18n="footer_text">', () => `${line}\n  <span class="footer-line"><span data-i18n="footer_text">`);
+  // Mỗi nhóm một dòng để footer không bị kéo dài.
+  const ids = (label: string, v: string) => v ? `${label}: ${v}` : '';
+  const companyLines = [
+    tenant.company_name,
+    [ids('IČO', tenant.ico), ids('DIČ', tenant.dic)].filter(Boolean).join(' · '),
+    ids('IČ DPH', tenant.icdph),
+  ].filter(Boolean).map(text => `<span class="footer-line footer-company">${escapeHtml(text)}</span>\n  `).join('');
+  if (companyLines) {
+    out = out.replace('<span class="footer-line"><span data-i18n="footer_text">', m => companyLines + m);
   }
 
   // ── Per-language content for the SK/VI/EN/DE switcher. The literal-text
