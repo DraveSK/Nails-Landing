@@ -88,7 +88,16 @@ export default {
     // with the demo page. Must run before any other handler (images, /sw.js…).
     const bareHost = host.split(':')[0];
     if (!tenant && bareHost.endsWith(`.${PARENT_DOMAIN}`) && !bareHost.endsWith(`.${ROOT_DOMAIN}`) && bareHost !== ROOT_DOMAIN) {
-      return fetch(req);
+      // A name with no origin behind it (e.g. a mistyped agency slug that only
+      // matched the wildcard DNS record) makes Cloudflare answer 52x — show a
+      // proper "not found" page instead.
+      try {
+        const upstream = await fetch(req);
+        if (upstream.status >= 520 && upstream.status <= 527) return html(renderNotFound(), 404);
+        return upstream;
+      } catch {
+        return html(renderNotFound(), 404);
+      }
     }
 
     // ── Gallery photo bytes (public, any host — served straight from R2) ───
