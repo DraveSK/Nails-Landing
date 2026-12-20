@@ -126,7 +126,8 @@ export function tenantAdminPage(brandName: string, faviconUrl?: string, themeCol
         <img id="logo_preview" style="width:64px;height:64px;border-radius:50%;object-fit:cover;border:1px solid #eee;background:#fafafa;display:none;flex-shrink:0;">
         <input id="logo_file" type="file" accept="image/*" style="flex:1;min-width:180px;">
       </div>
-      <p style="font-size:.8rem;color:#888;margin-top:16px;">Site có nút chuyển 🇸🇰 🇻🇳 🇬🇧 🇩🇪 — nhập cả 4 để khách xem đúng ngôn ngữ khi họ đổi. Bỏ trống VI/EN/DE thì sẽ tự dùng bản SK.</p>
+      <p style="font-size:.8rem;color:#888;margin-top:16px;">Site có nút chuyển 🇸🇰 🇻🇳 🇬🇧 🇩🇪 — nhập tiếng Việt 🇻🇳 rồi bấm nút dịch, kiểm tra lại và bấm Lưu. Bỏ trống VI/EN/DE thì sẽ tự dùng bản SK.</p>
+      <button type="button" class="secondary translate-btn" onclick="translateBrand(this)">🌐 Dịch từ tiếng Việt sang SK · EN · DE</button>
       <label>Dòng chữ nhỏ phía trên tiêu đề (eyebrow) 🇸🇰</label><input id="eyebrow_text">
       <label>Eyebrow 🇻🇳</label><input id="eyebrow_text_vi">
       <label>Eyebrow 🇬🇧</label><input id="eyebrow_text_en">
@@ -201,6 +202,7 @@ export function tenantAdminPage(brandName: string, faviconUrl?: string, themeCol
         <div><label>Tên dịch vụ 🇩🇪</label><input id="new_name_de"></div>
         <div><label>Mô tả 🇩🇪</label><input id="new_desc_de"></div>
       </div>
+      <button type="button" class="secondary translate-btn" onclick="translateService(this, 'new')">🌐 Dịch từ tiếng Việt sang SK · EN · DE</button>
       <button class="primary" onclick="addService()">Thêm dịch vụ</button>
     </div>
 
@@ -277,6 +279,7 @@ export function tenantAdminPage(brandName: string, faviconUrl?: string, themeCol
               <div><label>Tên 🇩🇪</label><input id="edit_name_de" value="\${esc(s.name_de || '')}"></div>
               <div><label>Mô tả 🇩🇪</label><input id="edit_desc_de" value="\${esc(s.description_de || '')}"></div>
             </div>
+            <button type="button" class="secondary translate-btn" onclick="translateService(this, 'edit')">🌐 Dịch từ tiếng Việt sang SK · EN · DE</button><br>
             <button class="primary" style="padding:8px 16px;" onclick="saveService('\${s.id}')">Lưu</button>
             <button class="secondary" onclick="cancelEditService()">Hủy</button>
           </td></tr>\`;
@@ -293,6 +296,31 @@ export function tenantAdminPage(brandName: string, faviconUrl?: string, themeCol
 
     function editService(id) { editingServiceId = id; renderServices(); }
     function cancelEditService() { editingServiceId = null; renderServices(); }
+
+    // Mỗi nhóm: ô tiếng Việt → các ô SK / EN / DE tương ứng.
+    async function translateGroups(btn, groups) {
+      const el = id => document.getElementById(id);
+      const todo = groups.filter(g => el(g.vi).value.trim());
+      if (!todo.length) { showMsg('Hãy nhập tiếng Việt 🇻🇳 trước', false); return; }
+      const overwrite = todo.some(g => ['sk','en','de'].some(l => el(g[l]).value.trim()));
+      if (overwrite && !confirm('Các ô SK / EN / DE đang có nội dung. Thay bằng bản dịch mới?')) return;
+      const label = btn.textContent;
+      btn.disabled = true; btn.textContent = 'Đang dịch…';
+      try {
+        const res = await fetch('/admin/api/translate', { method: 'POST', headers: authHeaders(), body: JSON.stringify({ texts: todo.map(g => el(g.vi).value.trim()) }) });
+        const data = await res.json();
+        if (!data.success) { showMsg(data.message || 'Không dịch được', false); return; }
+        todo.forEach((g, i) => ['sk','en','de'].forEach(l => { el(g[l]).value = data.translations[l][i]; }));
+        alert('Đã dịch xong. Kiểm tra lại rồi bấm Lưu / Thêm nhé.');
+      } catch (e) { showMsg('Không dịch được, kiểm tra mạng rồi thử lại', false); }
+      finally { btn.disabled = false; btn.textContent = label; }
+    }
+    function translateBrand(btn) {
+      translateGroups(btn, ['eyebrow_text','hero_title','hero_subtitle'].map(k => ({ vi: k + '_vi', sk: k, en: k + '_en', de: k + '_de' })));
+    }
+    function translateService(btn, p) {
+      translateGroups(btn, ['name','desc'].map(k => ({ vi: p + '_' + k + '_vi', sk: p + '_' + k, en: p + '_' + k + '_en', de: p + '_' + k + '_de' })));
+    }
 
     async function saveService(id) {
       const name = document.getElementById('edit_name').value.trim();

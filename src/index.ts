@@ -4,6 +4,7 @@
 // plus two admin surfaces (super-admin for the operator, /admin per
 // agency). See README for the full picture.
 import demoHtml from '../index.html';
+import { translateFromVietnamese } from './translate';
 import type { Env } from './env';
 import { signToken, verifyToken, hashPassword, verifyPassword, getBearerToken } from './auth';
 import {
@@ -241,6 +242,20 @@ export default {
       const fields = await req.json<Record<string, any>>().catch(() => ({}));
       await updateTenantFields(env, tenant.id, fields);
       return json({ success: true });
+    }
+    if (tenant && path === '/admin/api/translate' && req.method === 'POST') {
+      if (!(await requireTenantAuth(req, env, tenant.id))) return json({ success: false, message: 'Unauthorized' }, 401);
+      const body = await req.json<{ texts: string[] }>().catch(() => null);
+      const texts = body?.texts;
+      if (!Array.isArray(texts) || !texts.length || texts.length > 5 || texts.some(t => typeof t !== 'string' || !t.trim() || t.length > 1000)) {
+        return json({ success: false, message: 'Nội dung cần dịch trống hoặc quá dài (tối đa 1000 ký tự mỗi ô)' }, 400);
+      }
+      try {
+        return json({ success: true, translations: await translateFromVietnamese(texts) });
+      } catch (e: any) {
+        console.error('translate failed', e?.message);
+        return json({ success: false, message: 'Google Translate đang lỗi, thử lại sau hoặc nhập tay' }, 502);
+      }
     }
     if (tenant && path === '/admin/api/services' && req.method === 'POST') {
       if (!(await requireTenantAuth(req, env, tenant.id))) return json({ success: false, message: 'Unauthorized' }, 401);
