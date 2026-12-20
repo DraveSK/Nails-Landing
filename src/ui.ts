@@ -57,6 +57,9 @@ const SHARED_STYLE = `
   .msg { padding: 10px 14px; border-radius: 8px; margin-bottom: 14px; font-size: .9rem; }
   .msg.ok { background: #e3f7e9; color: #1a7a3a; }
   .msg.err { background: #fde4e4; color: #a30000; }
+  /* Thông báo nổi: luôn thấy được dù đang cuộn ở cuối trang. */
+  .wrap > #msg { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 1000; width: max-content; max-width: 92vw; pointer-events: none; }
+  .wrap > #msg .msg { margin: 0; font-weight: 600; box-shadow: 0 6px 24px rgba(0,0,0,.2); }
   .login-box { max-width: 360px; margin: 90px auto; }
   .pw-toggle { display: block; background: none; border: none; padding: 6px 0 0; color: #666; font-size: .8rem; cursor: pointer; }
   .hint { font-size: .8rem; color: #777; margin: 14px 0 0; line-height: 1.5; }
@@ -220,7 +223,7 @@ export function tenantAdminPage(brandName: string, faviconUrl?: string, themeCol
     let tenant = null, services = [];
 
     function authHeaders() { return { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' }; }
-    function showMsg(text, ok) { document.getElementById('msg').innerHTML = '<div class="msg ' + (ok ? 'ok' : 'err') + '">' + text + '</div>'; setTimeout(() => document.getElementById('msg').innerHTML = '', 3000); }
+    function showMsg(text, ok) { document.getElementById('msg').innerHTML = '<div class="msg ' + (ok ? 'ok' : 'err') + '">' + text + '</div>'; clearTimeout(window.msgTimer); window.msgTimer = setTimeout(() => document.getElementById('msg').innerHTML = '', 3500); }
     function logout() { localStorage.removeItem('tenant_token'); location.href = '/admin'; }
 
     function showPanel(name) {
@@ -374,6 +377,7 @@ export function tenantAdminPage(brandName: string, faviconUrl?: string, themeCol
         const res = await fetch('/admin/api/tenant', { method: 'PUT', headers: authHeaders(), body: JSON.stringify({ logo_data_url: reader.result }) });
         const data = await res.json();
         if (data.success) { document.getElementById('logo_preview').src = reader.result; document.getElementById('logo_preview').style.display = 'block'; showMsg('Đã lưu logo ✅', true); }
+        else showMsg(data.message || 'Không lưu được logo', false);
       };
       reader.readAsDataURL(file);
     });
@@ -395,6 +399,7 @@ export function tenantAdminPage(brandName: string, faviconUrl?: string, themeCol
       if (data.success) {
         services.push(data.service);
         renderServices();
+        showMsg('Đã thêm dịch vụ ✅', true);
         ['new_name','new_price','new_desc','new_name_vi','new_name_en','new_desc_vi','new_desc_en','new_name_de','new_desc_de'].forEach(id => document.getElementById(id).value = '');
       } else showMsg(data.message || 'Có lỗi xảy ra', false);
     }
@@ -402,7 +407,8 @@ export function tenantAdminPage(brandName: string, faviconUrl?: string, themeCol
     async function deleteService(id) {
       const res = await fetch('/admin/api/services/' + id, { method: 'DELETE', headers: authHeaders() });
       const data = await res.json();
-      if (data.success) { services = services.filter(s => s.id !== id); renderServices(); }
+      if (data.success) { services = services.filter(s => s.id !== id); renderServices(); showMsg('Đã xóa dịch vụ ✅', true); }
+      else showMsg(data.message || 'Không xóa được', false);
     }
 
     // ── Gallery ────────────────────────────────────────────────────────────
@@ -483,7 +489,7 @@ export function tenantAdminPage(brandName: string, faviconUrl?: string, themeCol
           const dataUrl = await compressImage(sourceFile);
           const res = await fetch('/admin/api/gallery', { method: 'POST', headers: authHeaders(), body: JSON.stringify({ data: dataUrl }) });
           const data = await res.json();
-          if (data.success) { gallery.push(data.image); renderGallery(); }
+          if (data.success) { gallery.push(data.image); renderGallery(); showMsg('Đã tải ảnh lên ✅', true); }
           else showMsg(data.message || 'Lỗi khi tải ảnh lên', false);
         } catch (err) { showMsg('Lỗi khi xử lý ảnh (định dạng không hỗ trợ?)', false); }
       }
@@ -493,7 +499,8 @@ export function tenantAdminPage(brandName: string, faviconUrl?: string, themeCol
     async function deleteImage(id) {
       const res = await fetch('/admin/api/gallery/' + id, { method: 'DELETE', headers: authHeaders() });
       const data = await res.json();
-      if (data.success) { gallery = gallery.filter(g => g.id !== id); renderGallery(); }
+      if (data.success) { gallery = gallery.filter(g => g.id !== id); renderGallery(); showMsg('Đã xóa ảnh ✅', true); }
+      else showMsg(data.message || 'Không xóa được', false);
     }
 
     async function changePassword() {
@@ -585,7 +592,7 @@ export function superAdminPage(): string {
     const token = localStorage.getItem('super_token');
     if (!token) location.href = '/super-admin';
     function authHeaders() { return { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' }; }
-    function showMsg(text, ok) { document.getElementById('msg').innerHTML = '<div class="msg ' + (ok?'ok':'err') + '">' + text + '</div>'; setTimeout(() => document.getElementById('msg').innerHTML = '', 3000); }
+    function showMsg(text, ok) { document.getElementById('msg').innerHTML = '<div class="msg ' + (ok?'ok':'err') + '">' + text + '</div>'; clearTimeout(window.msgTimer); window.msgTimer = setTimeout(() => document.getElementById('msg').innerHTML = '', 3500); }
     function logout() { localStorage.removeItem('super_token'); location.href = '/super-admin'; }
 
     // Every tenant's brand_name/custom_domain is set by that tenant's own
@@ -664,7 +671,8 @@ export function superAdminPage(): string {
     async function toggleActive(id, active) {
       const res = await fetch('/super-admin/api/tenants/' + id, { method: 'PUT', headers: authHeaders(), body: JSON.stringify({ active }) });
       const data = await res.json();
-      if (data.success) load();
+      if (data.success) { showMsg(active ? 'Đã kích hoạt ✅' : 'Đã tạm dừng ✅', true); load(); }
+      else showMsg(data.message || 'Có lỗi xảy ra', false);
     }
 
     load();
