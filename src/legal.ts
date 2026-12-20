@@ -128,3 +128,25 @@ export function defaultLegalTexts(page: string): LegalText[] {
     doc, lang, body: htmlToText(page.match(blockPattern(doc, lang))?.[2] ?? ''),
   })));
 }
+
+// "Last updated" lines in the legal pages show today's date (Bratislava time)
+// instead of a hard-coded one. The label in front of the date tells the
+// language, so each line is rewritten in its own language and format.
+const MONTHS_SK = ['január', 'február', 'marec', 'apríl', 'máj', 'jún', 'júl', 'august', 'september', 'október', 'november', 'december'];
+const MONTHS_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const MONTHS_DE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+
+export function stampLegalDates(page: string, now: Date = new Date()): string {
+  const [y, m, d] = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Bratislava', year: 'numeric', month: '2-digit', day: '2-digit' })
+    .format(now).split('-').map(Number);
+  const dates: Record<string, string> = {
+    'Posledná aktualizácia:': `${d}. ${MONTHS_SK[m - 1]} ${y}`,
+    'Cập nhật lần cuối:': `${d} tháng ${m} năm ${y}`,
+    'Last updated:': `${MONTHS_EN[m - 1]} ${d}, ${y}`,
+    'Zuletzt aktualisiert:': `${d}. ${MONTHS_DE[m - 1]} ${y}`,
+  };
+  return page.replace(/(<p class="legal-updated">)([^<:]+:)[^<]*(<\/p>)/g, (all, open, label, close) => {
+    const date = dates[label.trim()];
+    return date ? `${open}${label} ${date}${close}` : all;
+  });
+}

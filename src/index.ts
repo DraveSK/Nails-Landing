@@ -15,7 +15,7 @@ import {
   listGalleryImages, addGalleryImage, getGalleryImage, deleteGalleryImage,
   countGalleryImages, MAX_GALLERY_IMAGES_PER_TENANT,
 } from './db';
-import { LEGAL_DOCS, LEGAL_LANGS, LEGAL_MAX_LENGTH, listLegalTexts, saveLegalText, defaultLegalTexts } from './legal';
+import { stampLegalDates, LEGAL_DOCS, LEGAL_LANGS, LEGAL_MAX_LENGTH, listLegalTexts, saveLegalText, defaultLegalTexts } from './legal';
 import { renderTenantSite, renderNotFound, safeLogoUrl } from './site';
 import { renderManifest, renderServiceWorker } from './pwa';
 import { loginPage, tenantAdminPage, superAdminPage, superAdminLoginPage } from './ui';
@@ -390,6 +390,6 @@ export default {
 
     // Bare nails.drave.sk (and any other unmatched host) — the original
     // sales/demo page.
-    return html(demoHtml);
+    return html(stampLegalDates(demoHtml));
   },
 };

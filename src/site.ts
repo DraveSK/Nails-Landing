@@ -1,5 +1,5 @@
 import type { Tenant, Service, GalleryImage } from './db';
-import { applyLegalTexts, tokenizeLegal, fillLegalTokens, type LegalText } from './legal';
+import { applyLegalTexts, tokenizeLegal, fillLegalTokens, stampLegalDates, type LegalText } from './legal';
 import template from '../index.html';
 import { renderInstallPromptScript, PWA_STYLE } from './pwa';
 
@@ -346,7 +346,7 @@ ${renderInstallPromptScript(escapeHtml(tenant.brand_name))}
   // Sau mọi bước thay chữ ở trên, để bản tiệm tự viết được giữ nguyên văn.
   out = applyLegalTexts(out, legal);
   // Trang admin cần giữ nguyên {company}... khi lấy nội dung mặc định.
-  return keepLegalTokens ? out : fillLegalTokens(out, tenant);
+  return stampLegalDates(keepLegalTokens ? out : fillLegalTokens(out, tenant));
 }
 
 function buildI18nOverrides(tenant: Tenant, services: Service[]) {
