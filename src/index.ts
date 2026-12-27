@@ -4,6 +4,7 @@
 // plus two admin surfaces (super-admin for the operator, /admin per
 // agency). See README for the full picture.
 import demoHtml from '../index.html';
+import { runBackup, listBackups, getBackupObject, listBackupTenants, restoreTenant } from './backup';
 import { translateFromVietnamese } from './translate';
 import type { Env } from './env';
 import { signToken, verifyToken, hashPassword, verifyPassword, getBearerToken } from './auth';
@@ -70,6 +71,12 @@ async function requireSuperAuth(req: Request, env: Env): Promise<boolean> {
 }
 
 export default {
+  // Hourly database backup (see src/backup.ts).
+  async scheduled(_event: ScheduledEvent, env: Env): Promise<void> {
+    const key = await runBackup(env);
+    console.log(key ? `[backup] saved ${key}` : '[backup] no change');
+  },
+
   async fetch(req: Request, env: Env): Promise<Response> {
     const url = new URL(req.url);
     const host = req.headers.get('Host') || url.host;
@@ -178,6 +185,39 @@ export default {
       const admin_password_hash = await hashPassword(body.password);
       const tenant = await createTenant(env, { slug, brand_name: body.brand_name, admin_password_hash });
       return json({ success: true, tenant });
+    }
+    if (path.startsWith('/super-admin/api/backups')) {
+      if (!(await requireSuperAuth(req, env))) return json({ success: false, message: 'Unauthorized' }, 401);
+      const key = url.searchParams.get('key') || '';
+      if (path === '/super-admin/api/backups' && req.method === 'GET') {
+        return json({ success: true, backups: await listBackups(env) });
+      }
+      if (path === '/super-admin/api/backups' && req.method === 'POST') {
+        return json({ success: true, key: await runBackup(env) });
+      }
+      if (path === '/super-admin/api/backups/download' && req.method === 'GET') {
+        const obj = await getBackupObject(env, key);
+        if (!obj) return json({ success: false, message: 'Không tìm thấy bản backup' }, 404);
+        return new Response(obj.body, { headers: { 'Content-Type': 'application/gzip', 'Cache-Control': 'no-store' } });
+      }
+      if (path === '/super-admin/api/backups/tenants' && req.method === 'GET') {
+        const tenants = await listBackupTenants(env, key);
+        if (!tenants) return json({ success: false, message: 'Không tìm thấy bản backup' }, 404);
+        return json({ success: true, tenants });
+      }
+      if (path === '/super-admin/api/backups/restore' && req.method === 'POST') {
+        const body = await req.json<{ key: string; tenantId: string }>().catch(() => null);
+        if (!body?.key || !body?.tenantId) return json({ success: false, message: 'Thiếu thông tin' }, 400);
+        try {
+          const result = await restoreTenant(env, body.key, body.tenantId);
+          if (!result) return json({ success: false, message: 'Bản backup không có tiệm này' }, 404);
+          return json({ success: true, ...result });
+        } catch (e: any) {
+          console.error('[restore]', e?.message);
+          return json({ success: false, message: 'Phục hồi thất bại, dữ liệu giữ nguyên (có thể slug hoặc domain đã bị tiệm khác dùng)' }, 409);
+        }
+      }
+      return json({ success: false, message: 'Not found' }, 404);
     }
     if (path === '/super-admin/api/change-password' && req.method === 'POST') {
       if (!(await requireSuperAuth(req, env))) return json({ success: false, message: 'Unauthorized' }, 401);

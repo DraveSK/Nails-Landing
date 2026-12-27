@@ -693,6 +693,15 @@ export function superAdminPage(): string {
       <div class="table-wrap"><table id="tenants_table"><thead><tr><th>Slug</th><th>Tên</th><th>Domain riêng</th><th>Trạng thái</th><th></th></tr></thead><tbody></tbody></table></div>
     </div>
     <div class="card">
+      <h2>Backup &amp; phục hồi</h2>
+      <p class="hint">Hệ thống tự kiểm tra mỗi giờ, dữ liệu có đổi thì lưu một bản, giữ 60 ngày. Phục hồi chỉ tác động đúng tiệm được chọn, giữ nguyên mật khẩu hiện tại. File ảnh đã xóa không lấy lại được.</p>
+      <label>Bản backup</label><select id="backup_key" onchange="loadBackupTenants()"></select>
+      <label>Tiệm cần phục hồi</label><select id="backup_tenant"></select>
+      <button class="primary" onclick="restoreBackup(this)">Phục hồi tiệm này</button>
+      <button class="secondary" onclick="backupNow(this)">Backup ngay</button>
+      <button class="secondary" onclick="downloadBackup()">Tải file backup</button>
+    </div>
+    <div class="card">
       <h2>Đổi mật khẩu Super Admin</h2>
       <label>Mật khẩu hiện tại</label><input id="cur_pw" type="password">
       <label>Mật khẩu mới</label><input id="new_pw" type="password">
@@ -779,6 +788,66 @@ export function superAdminPage(): string {
       navigator.clipboard.writeText(all ? document.getElementById('reset_info').textContent : resetPw).then(() => showMsg('Đã sao chép ✅', true));
     }
 
+    async function loadBackups() {
+      const res = await fetch('/super-admin/api/backups', { headers: authHeaders() });
+      const data = await res.json();
+      if (!data.success) return;
+      document.getElementById('backup_key').innerHTML = data.backups.length
+        ? data.backups.map(b => '<option value="' + esc(b.key) + '">' + esc(new Date(b.createdAt).toLocaleString('vi-VN')) + ' (' + Math.ceil(b.size / 1024) + ' KB)</option>').join('')
+        : '<option value="">Chưa có bản backup nào</option>';
+      loadBackupTenants();
+    }
+
+    async function loadBackupTenants() {
+      const key = document.getElementById('backup_key').value;
+      const select = document.getElementById('backup_tenant');
+      select.innerHTML = '';
+      if (!key) return;
+      const res = await fetch('/super-admin/api/backups/tenants?key=' + encodeURIComponent(key), { headers: authHeaders() });
+      const data = await res.json();
+      if (!data.success || key !== document.getElementById('backup_key').value) return;
+      select.innerHTML = data.tenants.map(t => '<option value="' + esc(t.id) + '">' + esc(t.brand_name) + ' (' + esc(t.slug) + ')</option>').join('');
+    }
+
+    async function backupNow(btn) {
+      btn.disabled = true;
+      const res = await fetch('/super-admin/api/backups', { method: 'POST', headers: authHeaders() });
+      const data = await res.json().catch(() => ({}));
+      btn.disabled = false;
+      if (!data.success) { showMsg('Backup thất bại', false); return; }
+      showMsg(data.key ? 'Đã backup ✅' : 'Dữ liệu chưa đổi, bản mới nhất vẫn đúng ✅', true);
+      loadBackups();
+    }
+
+    async function restoreBackup(btn) {
+      const keySelect = document.getElementById('backup_key');
+      const tenantSelect = document.getElementById('backup_tenant');
+      if (!keySelect.value || !tenantSelect.value) { showMsg('Chọn bản backup và tiệm trước', false); return; }
+      const name = tenantSelect.options[tenantSelect.selectedIndex].text;
+      const when = keySelect.options[keySelect.selectedIndex].text;
+      if (!confirm('Phục hồi "' + name + '" về bản ' + when + '?\\nNội dung, dịch vụ, album và điều khoản hiện tại của tiệm này sẽ bị thay thế.')) return;
+      btn.disabled = true;
+      const res = await fetch('/super-admin/api/backups/restore', { method: 'POST', headers: authHeaders(), body: JSON.stringify({ key: keySelect.value, tenantId: tenantSelect.value }) });
+      const data = await res.json().catch(() => ({}));
+      btn.disabled = false;
+      if (!data.success) { showMsg(data.message || 'Phục hồi thất bại', false); return; }
+      showMsg('Đã phục hồi ✅ ' + data.services + ' dịch vụ, ' + data.photos + ' ảnh' + (data.missingPhotos ? ' (' + data.missingPhotos + ' ảnh đã bị xóa file, không lấy lại được)' : ''), true);
+      load();
+      loadBackups();
+    }
+
+    async function downloadBackup() {
+      const key = document.getElementById('backup_key').value;
+      if (!key) return;
+      const res = await fetch('/super-admin/api/backups/download?key=' + encodeURIComponent(key), { headers: authHeaders() });
+      if (!res.ok) { showMsg('Không tải được', false); return; }
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(await res.blob());
+      a.download = key.replace('db/', '');
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
     async function toggleActive(id, active) {
       const res = await fetch('/super-admin/api/tenants/' + id, { method: 'PUT', headers: authHeaders(), body: JSON.stringify({ active }) });
       const data = await res.json();
@@ -787,6 +856,7 @@ export function superAdminPage(): string {
     }
 
     load();
+    loadBackups();
   </script>
   ${adminPwaFooter('Super Admin')}
   </body></html>`;

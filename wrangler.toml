@@ -43,3 +43,12 @@ database_id = "5b1f0f8b-78c7-4ea2-8087-c1018bac2446"
 [[r2_buckets]]
 binding = "GALLERY"
 bucket_name = "nails-landing-gallery"
+
+# Private database backups (src/backup.ts). Never give this bucket a public
+# r2.dev URL or a custom domain.
+[[r2_buckets]]
+binding = "BACKUPS"
+bucket_name = "nails-db-backups"
+
+[triggers]
+crons = ["0 * * * *"]
